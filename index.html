@@ -121,7 +121,6 @@
         gap: 15px;
         overflow: hidden;
       }
-
       .topbar-title {
         font-size: 1.05rem;
         font-weight: 800;
@@ -133,12 +132,10 @@
         z-index: 2;
         flex-shrink: 0;
       }
-
       .topbar-title i {
         color: #38bdf8;
         font-size: 1.2rem;
       }
-
       .typewriter-container {
         position: relative;
         flex-grow: 1;
@@ -161,7 +158,6 @@
           transparent
         );
       }
-
       .typewriter-text {
         position: absolute;
         white-space: nowrap;
@@ -172,7 +168,6 @@
         animation: marquee 12s linear infinite;
         padding-left: 100%;
       }
-
       @keyframes marquee {
         0% {
           transform: translateX(0%);
@@ -194,7 +189,6 @@
         padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
         z-index: 9999;
       }
-
       .nav-item {
         display: flex;
         flex-direction: column;
@@ -205,7 +199,6 @@
         width: 25%;
         cursor: pointer;
       }
-
       .nav-img {
         width: 24px;
         height: 24px;
@@ -241,7 +234,6 @@
         flex-direction: column;
         gap: 20px;
       }
-
       @keyframes smoothFade {
         0% {
           opacity: 0;
@@ -261,7 +253,6 @@
         width: 100%;
         position: relative;
       }
-
       .card {
         background: var(--glass-panel);
         backdrop-filter: var(--glass-blur);
@@ -272,7 +263,6 @@
         position: relative;
         overflow: hidden;
       }
-
       .card-header {
         font-weight: 800;
         margin-bottom: 20px;
@@ -294,7 +284,6 @@
         position: relative;
         margin-bottom: 30px;
       }
-
       .scanner-container {
         position: relative;
         width: 100%;
@@ -308,7 +297,6 @@
         justify-content: center;
         border: 1px solid rgba(255, 255, 255, 0.2);
       }
-
       #videoElement {
         width: 100%;
         height: 100%;
@@ -331,7 +319,6 @@
           border-color 0.2s ease,
           filter 0.2s ease;
       }
-
       .targeting-box::before,
       .targeting-box::after,
       .targeting-box-inner::before,
@@ -385,7 +372,6 @@
         z-index: 10;
         animation: scanAnim 2.2s infinite cubic-bezier(0.4, 0, 0.2, 1);
       }
-
       @keyframes scanAnim {
         0%,
         100% {
@@ -435,7 +421,6 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
       }
-
       .btn {
         border: none;
         font-weight: 800;
@@ -503,7 +488,6 @@
         border-color: #38bdf8;
         background: rgba(0, 0, 0, 0.6);
       }
-
       .manual-input-wrapper {
         display: flex;
         gap: 10px;
@@ -564,7 +548,6 @@
         min-width: 140px;
         letter-spacing: 1px;
       }
-
       .btn-del {
         color: var(--text-muted);
         background: rgba(255, 255, 255, 0.05);
@@ -623,7 +606,6 @@
         font-size: 0.85rem;
       }
 
-      /* SWAL POPUP FIXES */
       div:where(.swal2-container) {
         z-index: 10000 !important;
       }
@@ -698,21 +680,20 @@
       <div id="view-scan" class="view-page active">
         <div class="card">
           <div class="card-header">
-            <i class="fas fa-camera-viewfinder"></i> Pasti Bisa !!
+            <i class="fas fa-camera-viewfinder"></i> Siap Scan!
           </div>
           <div class="scanner-wrapper">
             <div class="scanner-container" id="scannerBox">
               <div class="scanner-placeholder" id="placeholderMsg">
                 <i class="fas fa-video-slash"></i><span>Kamera Siaga</span>
               </div>
+              <!-- WAJIB UNTUK iOS: autoplay, playsinline, muted -->
               <video id="videoElement" autoplay playsinline muted></video>
-
               <div class="targeting-box" id="targetBox">
                 <div class="targeting-box-inner"></div>
               </div>
               <div class="laser-overlay" id="laser"></div>
             </div>
-
             <div class="floating-controls">
               <button
                 class="btn btn-icon btn-res"
@@ -748,7 +729,6 @@
               </button>
             </div>
           </div>
-
           <div class="input-group" style="margin-top: 15px; margin-bottom: 0">
             <label>Input Manual (Darurat)</label>
             <div class="manual-input-wrapper">
@@ -880,7 +860,6 @@
             />
           </div>
         </div>
-
         <div class="card">
           <div class="card-header hdr-b1">
             <i class="fas fa-server"></i> Database - Barcode 1
@@ -1040,38 +1019,34 @@
     </div>
 
     <nav class="bottom-nav">
-      <a class="nav-item active" onclick="switchPage('view-scan', this)">
-        <img
+      <a class="nav-item active" onclick="switchPage('view-scan', this)"
+        ><img
           src="https://img.icons8.com/material-rounded/96/ffffff/barcode-scanner.png"
           class="nav-img"
           alt="Scanner"
-        />
-        <span>SCANNER</span>
-      </a>
-      <a class="nav-item" onclick="switchPage('view-session', this)">
-        <img
+        /><span>SCANNER</span></a
+      >
+      <a class="nav-item" onclick="switchPage('view-session', this)"
+        ><img
           src="https://img.icons8.com/material-rounded/96/ffffff/today.png"
           class="nav-img"
           alt="Hari Ini"
-        />
-        <span>HARI INI</span>
-      </a>
-      <a class="nav-item" onclick="switchPage('view-database', this)">
-        <img
+        /><span>HARI INI</span></a
+      >
+      <a class="nav-item" onclick="switchPage('view-database', this)"
+        ><img
           src="https://img.icons8.com/material-rounded/96/ffffff/database.png"
           class="nav-img"
           alt="Database"
-        />
-        <span>DATABASE</span>
-      </a>
-      <a class="nav-item" onclick="switchPage('view-export', this)">
-        <img
+        /><span>DATABASE</span></a
+      >
+      <a class="nav-item" onclick="switchPage('view-export', this)"
+        ><img
           src="https://img.icons8.com/material-rounded/96/ffffff/download--v1.png"
           class="nav-img"
           alt="Unduh"
-        />
-        <span>UNDUH</span>
-      </a>
+        /><span>UNDUH</span></a
+      >
     </nav>
 
     <!-- JAVASCRIPT LOGIC -->
@@ -1081,15 +1056,15 @@
       let scannedCodesSet = new Set(allData.map((item) => item.kode));
       let masterDB = JSON.parse(localStorage.getItem("SCMMasterDB")) || {};
 
-      let isScanning = false;
-      let currentCam = "environment";
-      let lastErrorTime = 0;
-      let isTorchOn = false;
-      let isHD = true;
-      let streamTrack = null;
-      let scanLoopFrame = null;
-      let audioCtx = null;
-      let zxingReader = null;
+      let isScanning = false,
+        currentCam = "environment",
+        lastErrorTime = 0,
+        isTorchOn = false;
+      let isHD = true,
+        streamTrack = null,
+        scanLoopFrame = null,
+        audioCtx = null,
+        zxingReader = null;
 
       const video = document.getElementById("videoElement");
       const Toast = Swal.mixin({
@@ -1101,7 +1076,7 @@
         color: "#fff",
       });
 
-      // PULL TO REFRESH LOGIC
+      // PULL TO REFRESH
       let touchStartY = 0;
       const pullIndicator = document.getElementById("pullIndicator");
       window.addEventListener(
@@ -1136,9 +1111,7 @@
                 didOpen: () => {
                   Swal.showLoading();
                 },
-              }).then(() => {
-                location.reload();
-              });
+              }).then(() => location.reload());
             }
           }
         },
@@ -1162,20 +1135,19 @@
         if (pageId === "view-database") renderDatabase();
       }
 
-      // NATIVE BARCODE DETECTOR (IF AVAILABLE)
-      const hasNativeScanner = "BarcodeDetector" in window;
+      // NATIVE BARCODE DETECTOR (LEBIH CEPAT JIKA DISUPPORT OS)
       let nativeDetector = null;
-      if (hasNativeScanner) {
+      if ("BarcodeDetector" in window) {
         try {
           nativeDetector = new BarcodeDetector({
             formats: [
               "code_128",
               "code_39",
               "code_93",
+              "itf",
               "ean_13",
               "ean_8",
               "upc_a",
-              "itf",
               "codabar",
             ],
           });
@@ -1184,14 +1156,21 @@
         }
       }
 
+      // SETTING MAXIMAL ZXING LIBRARY UNTUK SEMUA BARCODE
       function getZXingHints() {
         try {
           const hints = new Map();
-          hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+          hints.set(ZXing.DecodeHintType.TRY_HARDER, true); // Paksa engine bekerja ekstra
+          hints.set(ZXing.DecodeHintType.ASSUME_GS1, true);
           hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
             ZXing.BarcodeFormat.CODE_128,
             ZXing.BarcodeFormat.CODE_39,
+            ZXing.BarcodeFormat.CODE_93,
+            ZXing.BarcodeFormat.ITF,
+            ZXing.BarcodeFormat.CODABAR,
             ZXing.BarcodeFormat.EAN_13,
+            ZXing.BarcodeFormat.EAN_8,
+            ZXing.BarcodeFormat.UPC_A,
           ]);
           return hints;
         } catch (e) {
@@ -1205,30 +1184,26 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
       }
 
-      // LOGIKA PARSING BARCODE 1 (DINAMIS & AKURAT)
       function parseBarcode1(raw) {
         let cleanRaw = raw.trim().toUpperCase();
         if (cleanRaw.startsWith("86") && cleanRaw.length >= 24) {
           try {
-            const p_str = cleanRaw.slice(-4);
-            const w_str = cleanRaw.slice(-9, -4);
-            const l_str = cleanRaw.slice(-12, -9);
-            const ext_str = cleanRaw.slice(-16, -12);
-            const prefix = cleanRaw.slice(2, -16);
-
+            const p_str = cleanRaw.slice(-4),
+              w_str = cleanRaw.slice(-9, -4),
+              l_str = cleanRaw.slice(-12, -9),
+              ext_str = cleanRaw.slice(-16, -12),
+              prefix = cleanRaw.slice(2, -16);
             let golongan = prefix.replace(/^0+/, "");
             if (!golongan) golongan = "-";
-
-            const p_indo = parseInt(l_str, 10);
-            const l_indo = parseInt(w_str, 10) / 10;
-            const potongan = parseInt(p_str, 10);
-            const persegi = (p_indo * l_indo * potongan) / 10000;
-            const extNum = parseInt(ext_str, 10);
+            const p_indo = parseInt(l_str, 10),
+              l_indo = parseInt(w_str, 10) / 10,
+              potongan = parseInt(p_str, 10);
+            const persegi = (p_indo * l_indo * potongan) / 10000,
+              extNum = parseInt(ext_str, 10);
             const golonganDisplay = !isNaN(extNum)
               ? `${golongan} (${extNum.toString().padStart(3, "0")})`
               : golongan;
-
-            if (!isNaN(p_indo) && !isNaN(l_indo) && !isNaN(potongan)) {
+            if (!isNaN(p_indo) && !isNaN(l_indo) && !isNaN(potongan))
               return {
                 jenisBarcode: "Barcode 1",
                 panjang: p_indo,
@@ -1237,23 +1212,18 @@
                 persegi: persegi.toFixed(2),
                 golongan: golonganDisplay,
               };
-            }
           } catch (e) {}
         }
         return null;
       }
 
-      // DETEKSI LOGIKA BARCODE (UNTUK BARCODE YANG BELUM DIKETAHUI)
       function processBarcodeDetected(rawCode, format) {
-        // Hapus karakter tersembunyi/simbol aneh
         let code = rawCode
           .trim()
           .toUpperCase()
           .replace(/O/g, "0")
           .replace(/[^A-Z0-9-]/g, "");
-
-        // Abaikan scan jika kamera blur / tertangkap setengah (karakter kurang dari 18)
-        if (code.length < 18) return;
+        if (code.length < 15) return; // Syarat aman agar tidak mendeteksi kode patah-patah
 
         if (scannedCodesSet.has(code)) {
           const now = Date.now();
@@ -1265,14 +1235,12 @@
           return;
         }
 
-        // 1. Cek Memori Master (Auto-Learn Barcode 2 & 3)
         if (masterDB[code]) {
           scannedCodesSet.add(code);
           simpanData(code, format, masterDB[code]);
           return;
         }
 
-        // 2. Jika Sesuai Standar Barcode 1
         let b1Data = parseBarcode1(code);
         if (b1Data) {
           scannedCodesSet.add(code);
@@ -1280,24 +1248,21 @@
           return;
         }
 
-        // 3. Jika Barcode Baru / Tidak Dikenali (Popup Auto-Learn)
         promptNewMasterData(code, format);
       }
 
       function promptNewMasterData(code, format) {
-        if (isScanning) stopCamera(); // Pause kamera agar HP tidak lag
-
-        // Auto-Prediksi Jenis berdasarkan awalan
-        let predictedType = "Barcode 3";
-        if (code.startsWith("15") || code.startsWith("10"))
-          predictedType = "Barcode 2";
-        else if (code.startsWith("86")) predictedType = "Barcode 1";
-        else if (code.startsWith("11")) predictedType = "Barcode 3";
+        if (isScanning) stopCamera(); // Pause kamera agar memori lega
+        let predictedType =
+          code.startsWith("15") || code.startsWith("10")
+            ? "Barcode 2"
+            : code.startsWith("86")
+              ? "Barcode 1"
+              : "Barcode 3";
 
         Swal.fire({
           title: "Master Data Baru!",
-          html: `
-            <div style="font-size:0.85rem; color:#38bdf8; margin-bottom:15px; text-align:left;">Sistem menemukan barcode unik:<br><b style="color:white; font-size:1rem; letter-spacing: 1px; word-break: break-all;">${code}</b><br><br>Masukkan datanya sekali saja. Sistem akan mengingat dimensi ini seterusnya.</div>
+          html: `<div style="font-size:0.85rem; color:#38bdf8; margin-bottom:15px; text-align:left;">Sistem menemukan barcode tidak dikenali:<br><b style="color:white; font-size:1rem; letter-spacing: 1px; word-break: break-all;">${code}</b><br><br>Masukkan data sekali saja.</div>
             <select id="m-jenis" class="swal2-select" style="width: 90%; font-size:14px; margin-bottom:8px;">
               <option value="Barcode 3" ${predictedType === "Barcode 3" ? "selected" : ""}>Ini Barcode 3</option>
               <option value="Barcode 2" ${predictedType === "Barcode 2" ? "selected" : ""}>Ini Barcode 2</option>
@@ -1306,22 +1271,19 @@
             <input id="m-gol" class="swal2-input" placeholder="Golongan (Cth: FFP / 10)" style="width: 90%; font-size:14px; margin-bottom:8px;">
             <input id="m-p" type="number" class="swal2-input" placeholder="Panjang (Cth: 300)" style="width: 90%; font-size:14px; margin-bottom:8px;">
             <input id="m-l" type="number" step="0.1" class="swal2-input" placeholder="Lebar (Cth: 13.5)" style="width: 90%; font-size:14px; margin-bottom:8px;">
-            <input id="m-pot" type="number" class="swal2-input" placeholder="Potongan (Cth: 24)" style="width: 90%; font-size:14px; margin-bottom:8px;">
-          `,
+            <input id="m-pot" type="number" class="swal2-input" placeholder="Potongan (Cth: 24)" style="width: 90%; font-size:14px; margin-bottom:8px;">`,
           showCancelButton: true,
           confirmButtonText: '<i class="fas fa-save"></i> Simpan',
           cancelButtonText: "Batal",
           confirmButtonColor: "var(--primary)",
           preConfirm: () => {
-            const j = document.getElementById("m-jenis").value;
-            const g = document.getElementById("m-gol").value.trim();
-            const p = parseFloat(document.getElementById("m-p").value);
-            const l = parseFloat(document.getElementById("m-l").value);
-            const pot = parseInt(document.getElementById("m-pot").value);
+            const j = document.getElementById("m-jenis").value,
+              g = document.getElementById("m-gol").value.trim(),
+              p = parseFloat(document.getElementById("m-p").value),
+              l = parseFloat(document.getElementById("m-l").value),
+              pot = parseInt(document.getElementById("m-pot").value);
             if (!g || isNaN(p) || isNaN(l) || isNaN(pot)) {
-              Swal.showValidationMessage(
-                `Semua kolom harus diisi dengan benar!`,
-              );
+              Swal.showValidationMessage(`Semua kolom wajib diisi!`);
               return false;
             }
             return {
@@ -1335,17 +1297,19 @@
           },
         }).then((res) => {
           if (res.isConfirmed) {
-            masterDB[code] = res.value; // Simpan ke Cache Master
+            masterDB[code] = res.value;
             localStorage.setItem("SCMMasterDB", JSON.stringify(masterDB));
             scannedCodesSet.add(code);
             simpanData(code, format, res.value);
           }
           if (document.getElementById("view-scan").classList.contains("active"))
-            setTimeout(toggleScan, 500); // Lanjutkan Scan
+            setTimeout(toggleScan, 500);
         });
       }
 
-      // KAMERA ENGINE LOGIC (DIBUAT STABIL UNTUK IPHONE & ANDROID)
+      // ==========================================
+      // ENGINE KAMERA TINGKAT LANJUT (ANTI-FREEZE)
+      // ==========================================
       function stopCamera() {
         isScanning = false;
         isTorchOn = false;
@@ -1362,12 +1326,10 @@
         if (zxingReader) {
           zxingReader.reset();
         }
-
         video.style.display = "none";
         document.getElementById("laser").style.display = "none";
         document.getElementById("targetBox").style.display = "none";
         document.getElementById("placeholderMsg").style.display = "flex";
-
         const btn = document.getElementById("btnAction");
         btn.innerHTML =
           '<i class="fas fa-play" style="margin-right: 8px;"></i> MULAI';
@@ -1379,78 +1341,89 @@
           stopCamera();
           return;
         }
-
         initAudio();
         document.getElementById("placeholderMsg").style.display = "none";
         video.style.display = "block";
         document.getElementById("laser").style.display = "block";
         document.getElementById("targetBox").style.display = "block";
-
         const btn = document.getElementById("btnAction");
         btn.innerHTML =
           '<i class="fas fa-stop" style="margin-right: 8px;"></i> STOP';
         btn.classList.add("stop");
         isScanning = true;
 
-        // Fallback Strategy untuk resolusi kamera (Sangat Penting bagi iOS)
+        // RESOLUSI OPTIMAL WEB-SCANNER
+        // Menggunakan 720p sebagai standar HD karena 1080p merusak FPS JavaScript scanner.
         let constraintsHD = {
           video: {
-            facingMode: { ideal: currentCam },
-            width: { ideal: 1920, min: 1280 },
-            height: { ideal: 1080, min: 720 },
-          },
-        };
-        let constraintsSD = {
-          video: {
-            facingMode: { ideal: currentCam },
+            facingMode: currentCam,
             width: { ideal: 1280 },
             height: { ideal: 720 },
           },
         };
-        let constraintsFallback = { video: { facingMode: currentCam } };
-
+        let constraintsSD = {
+          video: {
+            facingMode: currentCam,
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+          },
+        };
         let stream;
+
+        // SISTEM FALLBACK 3 TINGKAT (Mencegah iOS/Android menolak akses)
         try {
-          // Coba request preferensi pengguna
           stream = await navigator.mediaDevices.getUserMedia(
             isHD ? constraintsHD : constraintsSD,
           );
-        } catch (e) {
+        } catch (e1) {
           try {
-            // Jika gagal (seperti iOS yang rewel), coba resolusi lebih rendah
-            stream = await navigator.mediaDevices.getUserMedia(constraintsSD);
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: "environment" },
+            });
           } catch (e2) {
-            // Jika masih gagal, berikan akses dasar tanpa syarat resolusi
-            stream =
-              await navigator.mediaDevices.getUserMedia(constraintsFallback);
-          }
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          } // Fallback terendah
         }
 
         video.setAttribute("autoplay", "");
         video.setAttribute("muted", "");
-        video.setAttribute("playsinline", "true"); // Wajib ada untuk iOS
+        video.setAttribute("playsinline", "true");
         video.srcObject = stream;
         streamTrack = stream.getVideoTracks()[0];
 
-        // Paksa Autofocus bekerja jika perangkat mendukung
+        // INJEKSI AUTOFOCUS & AUTO-ZOOM HARDWARE (JIKA MENDUKUNG)
         try {
-          const capabilities = streamTrack.getCapabilities();
-          if (
-            capabilities.focusMode &&
-            capabilities.focusMode.includes("continuous")
-          ) {
+          const caps = streamTrack.getCapabilities();
+          let advancedConstraints = {};
+          let applyConstraints = false;
+          // Paksa Fokus Berkelanjutan
+          if (caps.focusMode && caps.focusMode.includes("continuous")) {
+            advancedConstraints.focusMode = "continuous";
+            applyConstraints = true;
+          }
+          // Zoom sedikit agar garis barcode barcode jelas walau kamera diam
+          if (caps.zoom) {
+            advancedConstraints.zoom = Math.min(
+              caps.zoom.max,
+              Math.max(caps.zoom.min, 1.5),
+            );
+            applyConstraints = true;
+          }
+          if (applyConstraints) {
             await streamTrack.applyConstraints({
-              advanced: [{ focusMode: "continuous" }],
+              advanced: [advancedConstraints],
             });
           }
-        } catch (e) {}
+        } catch (e) {
+          /* Abaikan jika perangkat keras tidak mendukung (Biasanya iOS versi lama) */
+        }
 
         await new Promise((resolve) => {
           video.onloadedmetadata = () => resolve();
         });
         await video.play();
 
-        // Mulai Decoding Engine (Native atau ZXing)
+        // PEMROSESAN BARCODE CEPAT
         if (nativeDetector) {
           const detectLoop = async () => {
             if (!isScanning) return;
@@ -1469,19 +1442,19 @@
           scanLoopFrame = requestAnimationFrame(detectLoop);
         } else {
           zxingReader = new ZXing.BrowserMultiFormatReader(getZXingHints());
-          zxingReader.timeBetweenDecodingAttempts = 100; // Percepat interval baca agar responsif
+          // Semakin kecil angka ini, semakin dipaksa hardwarenya. Set 150ms agar HP tidak overheat.
+          zxingReader.timeBetweenDecodingAttempts = 150;
           zxingReader.decodeFromStream(
             stream,
             "videoElement",
             (result, err) => {
-              if (result && isScanning) {
+              if (result && isScanning)
                 processBarcodeDetected(
                   result.getText(),
                   result.getBarcodeFormat
                     ? result.getBarcodeFormat().toString()
                     : "UNKNOWN",
                 );
-              }
             },
           );
         }
@@ -1493,12 +1466,14 @@
         document.getElementById("btnRes").classList.toggle("active", !isHD);
         Toast.fire({
           icon: "info",
-          title: isHD ? "Mode HD (Jernih)" : "Mode SD (Ringan)",
+          title: isHD
+            ? "Mode HD (720p - Detail)"
+            : "Mode SD (480p - Super Cepat)",
         });
         if (isScanning) {
           stopCamera();
-          setTimeout(toggleScan, 300); // Beri jeda hardware reset kamera
-        }
+          setTimeout(toggleScan, 350);
+        } // Jeda Reset Kamera Hardware
       }
 
       async function toggleTorch() {
@@ -1517,11 +1492,11 @@
           } else {
             Toast.fire({
               icon: "error",
-              title: "Senter tidak didukung/HP tidak memiliki akses",
+              title: "Senter tidak didukung perangkat",
             });
           }
         } catch (error) {
-          Toast.fire({ icon: "error", title: "Akses ditolak perangkat" });
+          Toast.fire({ icon: "error", title: "Akses ditolak" });
         }
       }
 
@@ -1529,7 +1504,7 @@
         currentCam = currentCam === "environment" ? "user" : "environment";
         if (isScanning) {
           stopCamera();
-          setTimeout(toggleScan, 300);
+          setTimeout(toggleScan, 350);
         } else {
           Toast.fire({
             icon: "info",
@@ -1539,7 +1514,6 @@
         }
       }
 
-      // FEEDBACK SUARA & VISUAL
       function triggerFeedback() {
         if (navigator.vibrate) navigator.vibrate([30]);
         if (audioCtx) {
@@ -1595,7 +1569,6 @@
         }, 200);
       }
 
-      // MANAJEMEN DATA (SAVE, RENDER, DELETE, EXPORT)
       function inputManual() {
         const val = document.getElementById("manualData").value.trim();
         if (!val) return Toast.fire({ icon: "error", title: "Kode kosong!" });
@@ -1670,24 +1643,30 @@
         )
           .toISOString()
           .split("T")[0];
-        let b1 = allData
-          .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 1")
-          .sort((a, b) => b.scannedAt - a.scannedAt);
-        let b2 = allData
-          .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 2")
-          .sort((a, b) => b.scannedAt - a.scannedAt);
-        let b3 = allData
-          .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 3")
-          .sort((a, b) => b.scannedAt - a.scannedAt);
-        createTableRows(b1, "tableToday1");
-        createTableRows(b2, "tableToday2");
-        createTableRows(b3, "tableToday3");
+        createTableRows(
+          allData
+            .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 1")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableToday1",
+        );
+        createTableRows(
+          allData
+            .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 2")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableToday2",
+        );
+        createTableRows(
+          allData
+            .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 3")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableToday3",
+        );
       }
 
       function renderDatabase() {
-        const start = document.getElementById("start").value;
-        const end = document.getElementById("end").value;
-        const search = document.getElementById("search").value.toLowerCase();
+        const start = document.getElementById("start").value,
+          end = document.getElementById("end").value,
+          search = document.getElementById("search").value.toLowerCase();
         let filtered = allData.filter((i) => {
           if (start && i.tanggal < start) return false;
           if (end && i.tanggal > end) return false;
@@ -1751,7 +1730,7 @@
       function hapusSemuaData() {
         Swal.fire({
           title: "Format Database?",
-          text: "Seluruh data (termasuk memori master auto-learn dan cache) akan dihapus total!",
+          text: "Seluruh data akan dihapus total!",
           icon: "warning",
           showCancelButton: true,
           confirmButtonColor: "var(--danger)",
@@ -1790,8 +1769,7 @@
       }
       function exportToExcel(dataArray, label) {
         const wb = XLSX.utils.book_new();
-        const types = ["Barcode 1", "Barcode 2", "Barcode 3"];
-        types.forEach((type) => {
+        ["Barcode 1", "Barcode 2", "Barcode 3"].forEach((type) => {
           const typeData = dataArray.filter((i) => i.jenis === type);
           if (typeData.length > 0) {
             typeData.sort((a, b) => a.scannedAt - b.scannedAt);
