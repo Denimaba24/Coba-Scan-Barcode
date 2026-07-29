@@ -44,16 +44,16 @@
         --danger: #e11d48;
 
         --glass-bg: rgba(15, 23, 42, 0.2);
-        --glass-panel: rgba(15, 23, 42, 0.45);
-        --glass-border: rgba(255, 255, 255, 0.15);
-        --glass-blur: blur(12px);
+        --glass-panel: rgba(15, 23, 42, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --glass-blur: blur(16px);
 
         --text-primary: #f8fafc;
         --text-secondary: #cbd5e1;
         --text-muted: #94a3b8;
 
-        --radius-xl: 24px;
-        --radius-lg: 18px;
+        --radius-xl: 20px;
+        --radius-lg: 16px;
         --radius-md: 12px;
         --radius-sm: 8px;
       }
@@ -97,7 +97,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(2, 6, 23, 0.35);
+        background: rgba(2, 6, 23, 0.4);
         z-index: -1;
       }
 
@@ -108,7 +108,7 @@
       }
 
       .topbar {
-        background: rgba(15, 23, 42, 0.6);
+        background: rgba(15, 23, 42, 0.8);
         backdrop-filter: var(--glass-blur);
         -webkit-backdrop-filter: var(--glass-blur);
         border-bottom: 1px solid var(--glass-border);
@@ -120,7 +120,6 @@
         position: sticky;
         top: 0;
         z-index: 100;
-        box-shadow: 0 4px 40px rgba(0, 0, 0, 0.4);
         gap: 15px;
         overflow: hidden;
       }
@@ -132,7 +131,6 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        letter-spacing: 0.5px;
         white-space: nowrap;
         z-index: 2;
         flex-shrink: 0;
@@ -141,7 +139,6 @@
       .topbar-title i {
         color: #38bdf8;
         font-size: 1.2rem;
-        filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.6));
       }
 
       .typewriter-container {
@@ -174,8 +171,6 @@
         font-family: "Space Grotesk", monospace;
         font-size: 0.75rem;
         font-weight: 700;
-        letter-spacing: 1px;
-        text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
         animation: marquee 12s linear infinite;
         padding-left: 100%;
       }
@@ -190,7 +185,7 @@
       }
 
       /* =========================================================
-         MENU BAWAH DENGAN GAMBAR (PNG) PROFESIONAL
+         MENU BAWAH UI PROFESIONAL (BERSIH & ELEGAN)
          ========================================================= */
       .bottom-nav {
         position: fixed;
@@ -608,7 +603,6 @@
         gap: 12px;
         margin-bottom: 28px;
       }
-
       .btn-export-big {
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid var(--glass-border);
@@ -652,7 +646,6 @@
         }
       }
 
-      /* POPUP SCROLL FIX */
       div:where(.swal2-container) {
         z-index: 10000 !important;
       }
@@ -676,9 +669,18 @@
         padding: 10px !important;
       }
 
-      .hdr-b1 i { color: #818cf8; background: rgba(129, 140, 248, 0.15); }
-      .hdr-b2 i { color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
-      .hdr-b3 i { color: #fb7185; background: rgba(251, 113, 133, 0.15); }
+      .hdr-b1 i {
+        color: #818cf8;
+        background: rgba(129, 140, 248, 0.15);
+      }
+      .hdr-b2 i {
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.15);
+      }
+      .hdr-b3 i {
+        color: #fb7185;
+        background: rgba(251, 113, 133, 0.15);
+      }
 
       .pull-indicator {
         text-align: center;
@@ -695,23 +697,16 @@
     </style>
   </head>
   <body>
-      
     <div class="topbar">
-            
       <div class="topbar-title">
-                <i class="fas fa-qrcode"></i> PT. Daya Sakti Niaga      
+        <i class="fas fa-qrcode"></i> PT. Daya Sakti Niaga
       </div>
-            
       <div class="typewriter-container">
-                
         <div class="typewriter-text">
-                    PT. DAYA SAKTI NIAGA - Jl. Kapten Darmo Sugondo No.2, Indro,
-                    Karangkering, Kec. Kebomas, Kabupaten Gresik, Jawa Timur
-          61123        
+          PT. DAYA SAKTI NIAGA - Jl. Kapten Darmo Sugondo No.2, Indro,
+          Karangkering, Kec. Kebomas, Kabupaten Gresik, Jawa Timur 61123
         </div>
-              
       </div>
-          
     </div>
 
     <div class="pull-indicator" id="pullIndicator">
@@ -723,12 +718,12 @@
       <div id="view-scan" class="view-page active">
         <div class="card">
           <div class="card-header">
-            <i class="fas fa-camera-viewfinder"></i> LANCAR!
+            <i class="fas fa-camera-viewfinder"></i> BISAAA
           </div>
           <div class="scanner-wrapper">
             <div class="scanner-container" id="scannerBox">
               <div class="scanner-placeholder" id="placeholderMsg">
-                <i class="fas fa-video-slash"></i><span>Kamera Siap</span>
+                <i class="fas fa-video-slash"></i><span>Kamera Siaga</span>
               </div>
               <video id="videoElement" autoplay playsinline muted></video>
 
@@ -774,10 +769,9 @@
               </button>
             </div>
           </div>
-         
 
           <div class="input-group" style="margin-top: 15px; margin-bottom: 0">
-            <label>Input Manual</label>
+            <label>Input Manual (Darurat)</label>
             <div class="manual-input-wrapper">
               <input
                 type="text"
@@ -1119,8 +1113,9 @@
       let streamTrack = null;
       let scanLoopFrame = null;
       let audioCtx = null;
-      // Kunci untuk mencegah tabrakan proses pada native detector
-      let isProcessingBarcode = false; 
+
+      // Kunci untuk mencegah tabrakan proses CPU agar HP tidak lag
+      let isProcessingBarcode = false;
 
       const video = document.getElementById("videoElement");
       const Toast = Swal.mixin({
@@ -1195,34 +1190,6 @@
         if (pageId === "view-database") renderDatabase();
       }
 
-      // PERBAIKAN: Identifikasi Native Hardware Scanner jika tersedia
-      const isIOS =
-        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const hasNativeScanner = "BarcodeDetector" in window;
-      let nativeDetector = null;
-      let zxingReader = null;
-
-      if (hasNativeScanner) {
-        try {
-          nativeDetector = new BarcodeDetector({
-            formats: [
-              "code_128",
-              "code_39",
-              "code_93",
-              "ean_13",
-              "ean_8",
-              "upc_a",
-              "upc_e",
-              "itf",
-              "codabar",
-            ],
-          });
-        } catch (e) {
-          nativeDetector = null;
-        }
-      }
-
       function getZXingHints() {
         try {
           return new Map([
@@ -1234,7 +1201,6 @@
                 ZXing.BarcodeFormat.CODE_39,
                 ZXing.BarcodeFormat.CODE_93,
                 ZXing.BarcodeFormat.ITF,
-                ZXing.BarcodeFormat.CODABAR,
                 ZXing.BarcodeFormat.EAN_13,
                 ZXing.BarcodeFormat.EAN_8,
                 ZXing.BarcodeFormat.UPC_A,
@@ -1294,7 +1260,6 @@
       function autoParseBarcode2And3(code) {
         let cleanCode = code.trim().toUpperCase();
 
-        // Logika Otomatis Barcode 3
         if (
           cleanCode.startsWith("111") ||
           cleanCode.startsWith("112") ||
@@ -1325,7 +1290,6 @@
           };
         }
 
-        // Logika Otomatis Barcode 2
         if (cleanCode.startsWith("159") || cleanCode.startsWith("10")) {
           return {
             jenisBarcode: "Barcode 2",
@@ -1340,16 +1304,16 @@
       }
 
       function processBarcodeDetected(rawCode, format) {
-        // PERBAIKAN: Hapus karakter aneh dan ganti O menjadi 0
+        // PEMBERSIHAN MUTLAK: Mengganti O dengan 0, menghapus simbol aneh
         let code = rawCode
           .trim()
           .toUpperCase()
           .replace(/O/g, "0")
           .replace(/[^A-Z0-9]/g, "");
 
-        // PERBAIKAN KRUSIAL: Syarat mutlak masuk ke sistem adalah minimal 18 Karakter
-        // Ini akan membasmi semua spam popup manual jika kamera salah fokus/hanya membaca separuh barcode
-        if (code.length < 18) return;
+        // PENCEGAH SPAM POPUP: Mengabaikan scan prematur jika kode yang tertangkap belum utuh.
+        // Barcode di gambar Anda berukuran 33 karakter, jadi aman.
+        if (code.length < 8) return;
 
         if (scannedCodesSet.has(code)) {
           const now = Date.now();
@@ -1368,7 +1332,7 @@
           return;
         }
 
-        // Paksa Masuk Barcode 1
+        // Paksa Masuk Barcode 1 (yang ada di Foto Anda)
         let b1Data = parseBarcode1(code);
         if (b1Data) {
           scannedCodesSet.add(code);
@@ -1384,7 +1348,6 @@
           return;
         }
 
-        // JIKA DAN HANYA JIKA kodenya panjang (>18) namun sama sekali tidak bisa dikenali rumusnya
         promptNewMasterData(code, format);
       }
 
@@ -1474,6 +1437,10 @@
         }
       }
 
+      // =========================================================================
+      // DUAL ENGINE SCANNER (NATIVE FALLBACK KE ZXING)
+      // Mencegah error pada Android GMS atau iOS Safari yang menyebabkan kamera buta
+      // =========================================================================
       async function toggleScan() {
         const btn = document.getElementById("btnAction");
         const placeholder = document.getElementById("placeholderMsg");
@@ -1516,16 +1483,14 @@
             btn.classList.add("stop");
             isScanning = true;
 
-            // PERBAIKAN RESPONSIVITAS KAMERA (Anti-Crash iOS & Android):
-            // Kita tidak lagi memaksakan exact height, biarkan browser menyesuaikan Aspect Ratio lensa HP-nya.
-            let videoConstraints = {
-                facingMode: { ideal: currentCam }
-            };
-            
+            // RESOLUSI EMAS: Agar rasio 16:9 pas dan lensa bisa menangkap barcode rapat tanpa distorsi
+            let videoConstraints = { facingMode: { ideal: currentCam } };
             if (isHD) {
-              videoConstraints.width = { ideal: 1920 };
+              videoConstraints.width = { ideal: 1920, min: 1280 };
+              videoConstraints.height = { ideal: 1080, min: 720 };
             } else {
-              videoConstraints.width = { ideal: 1280 };
+              videoConstraints.width = { ideal: 1280, max: 1280 };
+              videoConstraints.height = { ideal: 720, max: 720 };
             }
 
             let stream;
@@ -1545,49 +1510,86 @@
             video.srcObject = stream;
             streamTrack = stream.getVideoTracks()[0];
 
+            // Paksa fokus lensa hanya jika didukung (mencegah iPhone crash)
+            try {
+              const capabilities = streamTrack.getCapabilities();
+              if (
+                capabilities.focusMode &&
+                capabilities.focusMode.includes("continuous")
+              ) {
+                await streamTrack.applyConstraints({
+                  advanced: [{ focusMode: "continuous" }],
+                });
+              }
+            } catch (err) {}
+
             await new Promise((resolve) => {
               video.onloadedmetadata = () => resolve();
             });
             await video.play();
 
-            // PERBAIKAN THREAD-LOCK: Mencegah CPU HP overload dan Crash saat scan
-            if (nativeDetector) {
+            // MULAI MESIN SCANNER GANDA
+            let useNative = false;
+            if ("BarcodeDetector" in window) {
+              try {
+                new BarcodeDetector({ formats: ["code_128"] });
+                useNative = true;
+              } catch (e) {
+                useNative = false;
+              }
+            }
+
+            if (useNative) {
+              let nativeFails = 0; // Penghitung crash internal Android
+              const detector = new BarcodeDetector({
+                formats: [
+                  "code_128",
+                  "code_39",
+                  "code_93",
+                  "ean_13",
+                  "ean_8",
+                  "upc_a",
+                  "upc_e",
+                  "itf",
+                  "codabar",
+                ],
+              });
+
               const detectLoop = async () => {
                 if (!isScanning) return;
-                // Hanya mendeteksi jika frame video siap dan tidak sedang memproses barcode sebelumnya
-                if (video.readyState === video.HAVE_ENOUGH_DATA && !isProcessingBarcode) {
+                // THREAD LOCK: Cegah CPU Overload
+                if (
+                  video.readyState === video.HAVE_ENOUGH_DATA &&
+                  !isProcessingBarcode
+                ) {
                   isProcessingBarcode = true;
                   try {
-                    const barcodes = await nativeDetector.detect(video);
+                    const barcodes = await detector.detect(video);
                     if (barcodes.length > 0) {
-                        processBarcodeDetected(
-                          barcodes[0].rawValue,
-                          barcodes[0].format.toUpperCase()
-                        );
+                      processBarcodeDetected(
+                        barcodes[0].rawValue,
+                        barcodes[0].format.toUpperCase(),
+                      );
                     }
-                  } catch (e) {}
+                    nativeFails = 0;
+                  } catch (e) {
+                    nativeFails++;
+                    // AUTO-FALLBACK: Jika Mesin Bawaan HP Error, Pindah diam-diam ke ZXing!
+                    if (nativeFails > 3) {
+                      useNative = false;
+                      isProcessingBarcode = false;
+                      startZXingEngine(stream);
+                      return;
+                    }
+                  }
                   isProcessingBarcode = false;
                 }
-                scanLoopFrame = requestAnimationFrame(detectLoop);
+                if (useNative && isScanning)
+                  scanLoopFrame = requestAnimationFrame(detectLoop);
               };
               scanLoopFrame = requestAnimationFrame(detectLoop);
             } else {
-              zxingReader = new ZXing.BrowserMultiFormatReader(getZXingHints());
-              // Disetel ke 100ms agar sangat responsif tanpa membuat UI nge-lag
-              zxingReader.timeBetweenDecodingAttempts = 100;
-              zxingReader.decodeFromStream(
-                stream,
-                "videoElement",
-                (result, err) => {
-                  if (result)
-                    processBarcodeDetected(
-                      result.getText(),
-                      result.getBarcodeFormat
-                        ? result.getBarcodeFormat().toString()
-                        : "UNKNOWN",
-                    );
-                },
-              );
+              startZXingEngine(stream);
             }
           } catch (err) {
             Swal.fire(
@@ -1598,6 +1600,22 @@
             if (isScanning) toggleScan();
           }
         }
+      }
+
+      function startZXingEngine(stream) {
+        if (!isScanning) return;
+        zxingReader = new ZXing.BrowserMultiFormatReader(getZXingHints());
+        zxingReader.timeBetweenDecodingAttempts = 100; // Kecepatan responsif ideal
+        zxingReader.decodeFromStream(stream, "videoElement", (result, err) => {
+          if (result && isScanning) {
+            processBarcodeDetected(
+              result.getText(),
+              result.getBarcodeFormat
+                ? result.getBarcodeFormat().toString()
+                : "UNKNOWN",
+            );
+          }
+        });
       }
 
       async function toggleTorch() {
@@ -1989,4 +2007,4 @@
       }
     </script>
   </body>
-</html>3
+</html>
