@@ -709,7 +709,7 @@
       <div id="view-scan" class="view-page active">
         <div class="card">
           <div class="card-header">
-            <i class="fas fa-camera-viewfinder"></i> PASTI LANCAR BOS!
+            <i class="fas fa-camera-viewfinder"></i> BISMILLAH BISA
           </div>
           <div class="scanner-wrapper">
             <div class="scanner-container" id="scannerBox">
@@ -764,7 +764,7 @@
             </div>
           </div>
           <div class="input-group" style="margin-top: 15px; margin-bottom: 0">
-            <label>Input Manual (Darurat)</label>
+            <label>Input Manual (Cepat)</label>
             <div class="manual-input-wrapper">
               <input
                 type="text"
@@ -1186,13 +1186,14 @@
         if (pageId === "view-database") renderDatabase();
       }
 
-      // NATIVE BARCODE DETECTOR (AKURASI TINGGI)
+      // ----------------------------------------------------
+      // PERBAIKAN 1: BUKA SEMUA FORMAT AGAR TIDAK ADA BARCODE YANG TERLEWAT
+      // ----------------------------------------------------
       let nativeDetector = null;
       if ("BarcodeDetector" in window) {
         try {
-          nativeDetector = new BarcodeDetector({
-            formats: ["code_128", "code_39", "code_93", "itf", "codabar"],
-          });
+          // Dengan tidak mendefinisikan array formats, sistem akan mengizinkan semua jenis barcode yang ada di bumi.
+          nativeDetector = new BarcodeDetector();
         } catch (e) {
           nativeDetector = null;
         }
@@ -1208,6 +1209,11 @@
             ZXing.BarcodeFormat.CODE_93,
             ZXing.BarcodeFormat.ITF,
             ZXing.BarcodeFormat.CODABAR,
+            ZXing.BarcodeFormat.EAN_13,
+            ZXing.BarcodeFormat.EAN_8,
+            ZXing.BarcodeFormat.UPC_A,
+            ZXing.BarcodeFormat.UPC_E,
+            ZXing.BarcodeFormat.QR_CODE,
           ]);
           return hints;
         } catch (e) {
@@ -1225,18 +1231,14 @@
       // FUNGSI AUTO PARSE & AUTO LEARN PINTAR BARCODE 2 & 3
       // ==========================================
       function autoParseDynamic(code) {
-        // 1. Cek Auto-Learn Memory berdasarkan 8 karakter Prefix pertama
         const prefix = code.substring(0, 8);
         if (masterDB[prefix]) {
-          let data = { ...masterDB[prefix] }; // Copy data template
-          data.kode = code; // Pasang serial aslinya
+          let data = { ...masterDB[prefix] };
+          data.kode = code;
           return data;
         }
-
-        // 2. Jika belum ada di Memory, cocokkan dengan Hardcoded Data (Seperti gambar Anda)
         if (code.startsWith("111")) {
-          // Logika Barcode 3
-          if (code.includes("1916") || code.includes("28814")) {
+          if (code.includes("1916") || code.includes("28814"))
             return {
               jenisBarcode: "Barcode 3",
               panjang: 280,
@@ -1245,8 +1247,7 @@
               persegi: "10.08",
               golongan: "FFP BX003187 (11)",
             };
-          }
-          if (code.includes("8081")) {
+          if (code.includes("8081"))
             return {
               jenisBarcode: "Barcode 3",
               panjang: 300,
@@ -1255,10 +1256,8 @@
               persegi: "9.36",
               golongan: "FFP BX004129 (9)",
             };
-          }
         }
-        if (code.startsWith("159") || code.startsWith("10")) {
-          // Logika Barcode 2
+        if (code.startsWith("159") || code.startsWith("10"))
           return {
             jenisBarcode: "Barcode 2",
             panjang: 305,
@@ -1267,18 +1266,16 @@
             persegi: "10.25",
             golongan: "10 (014085)",
           };
-        }
         return null;
       }
 
       // ==========================================
       // POPUP DARURAT (MUNCUL JIKA TIMEOUT 12 DETIK GAGAL MEMBACA BARCODE PUDAR)
-      // Tanpa kolom Serial Number (Dibuatkan Otomatis)
       // ==========================================
       function showFullManualInputPrompt() {
         stopCamera();
         Swal.fire({
-          title: "Master Data Baru!",
+          title: "Input Data Darurat",
           html: `
             <div style="font-size:0.85rem; color:#8b9bb4; margin-bottom:15px; text-align:left; line-height:1.4;">
               Sistem kesulitan membaca lekukan atau tinta pudar.<br>
@@ -1313,10 +1310,8 @@
               return false;
             }
 
-            // Random Code Generator sebagai pengganti serial yang pudar
             const randomCode =
               "MNL-" + Math.floor(100000 + Math.random() * 900000);
-
             return {
               kode: randomCode,
               jenisBarcode: j,
@@ -1339,7 +1334,7 @@
       }
 
       // ==========================================
-      // POPUP MASTER DATA BARU - MUNCUL KETIKA BARCODE TERBACA TAPI SISTEM BELUM TAHU DIMENSINYA
+      // POPUP MASTER DATA BARU
       // ==========================================
       function promptNewMasterData(code, format) {
         if (isScanning) stopCamera();
@@ -1396,11 +1391,9 @@
         }).then((res) => {
           if (res.isConfirmed) {
             const data = res.value;
-            data.kode = code; // Assign exact code
-
-            // MAGIC TRICK: SIMPAN PREFIX & EXACT CODE KE MEMORI
-            masterDB[code] = data; // Simpan aslinya
-            masterDB[code.substring(0, 8)] = data; // Simpan 8 karakter awal untuk Auto-Learn
+            data.kode = code;
+            masterDB[code] = data;
+            masterDB[code.substring(0, 8)] = data;
 
             localStorage.setItem("SCMMasterDB", JSON.stringify(masterDB));
             scannedCodesSet.add(code);
@@ -1452,11 +1445,9 @@
           .replace(/[^A-Z0-9-.\/]/g, "");
         if (code.length < 6) return;
 
-        // KAMERA BERHASIL MEMBACA SESUATU -> RESET TIMER
         scanStartTime = Date.now();
         scanTimeoutTriggered = false;
 
-        // 1. CEK DATA KEMBAR
         if (scannedCodesSet.has(code)) {
           const now = Date.now();
           if (now - lastErrorTime > 2000) {
@@ -1467,14 +1458,11 @@
           return;
         }
 
-        // 2. CEK EXACT MEMORY
         if (masterDB[code]) {
           scannedCodesSet.add(code);
           simpanData(code, format, masterDB[code]);
           return;
         }
-
-        // 3. LOGIKA BARCODE 1 (Diambil dari pemotongan karakter belakang)
         let b1Data = parseBarcode1(code);
         if (b1Data) {
           scannedCodesSet.add(code);
@@ -1482,7 +1470,6 @@
           return;
         }
 
-        // 4. LOGIKA BARCODE 2 & 3 (Auto-Learn & Hardcoded)
         let b23Data = autoParseDynamic(code);
         if (b23Data) {
           scannedCodesSet.add(code);
@@ -1490,7 +1477,6 @@
           return;
         }
 
-        // JIKA BARCODE BARU BELUM PERNAH DILIHAT SEBELUMNYA
         promptNewMasterData(code, format);
       }
 
@@ -1520,17 +1506,23 @@
         btn.classList.remove("stop");
       }
 
+      // ----------------------------------------------------
+      // PERBAIKAN 2: SUNTIKAN 60-FPS & RESOLUSI OPTIMAL
+      // ----------------------------------------------------
       async function getOptimizedStream(requestHD, camType) {
         const mode =
           camType === "environment" ? { ideal: "environment" } : "user";
         let stream = null;
+
         if (requestHD) {
+          // Menyuntikkan FPS tinggi (60fps) agar tidak terjadi patah-patah saat kamera bergeser mencari fokus barcode melengkung
           try {
             stream = await navigator.mediaDevices.getUserMedia({
               video: {
                 facingMode: mode,
                 width: { ideal: 1280 },
                 height: { ideal: 720 },
+                frameRate: { ideal: 60, min: 30 },
               },
             });
             return stream;
@@ -1542,6 +1534,7 @@
                 facingMode: mode,
                 width: { ideal: 640 },
                 height: { ideal: 480 },
+                frameRate: { ideal: 60, min: 30 },
               },
             });
             return stream;
@@ -1572,7 +1565,6 @@
         btn.classList.add("stop");
         isScanning = true;
 
-        // MULAI TIMEOUT (12 Detik untuk Barcode Pudar)
         scanStartTime = Date.now();
         scanTimeoutTriggered = false;
 
@@ -1581,15 +1573,25 @@
           video.srcObject = stream;
           streamTrack = stream.getVideoTracks()[0];
 
+          // ----------------------------------------------------
+          // PERBAIKAN 3: SUNTIKAN FOKUS MAKRO & OPTICAL ZOOM
+          // ----------------------------------------------------
           try {
             const caps = streamTrack.getCapabilities();
             let advancedConstraints = {};
             let applyConstraints = false;
 
-            if (caps.focusMode && caps.focusMode.includes("continuous")) {
+            // Prioritas 1: Jika HP Punya Lensa Makro
+            if (caps.focusMode && caps.focusMode.includes("macro")) {
+              advancedConstraints.focusMode = "macro";
+              applyConstraints = true;
+            }
+            // Prioritas 2: Fokus Terus-Menerus
+            else if (caps.focusMode && caps.focusMode.includes("continuous")) {
               advancedConstraints.focusMode = "continuous";
               applyConstraints = true;
             }
+
             if (caps.zoom) {
               advancedConstraints.zoom = Math.min(
                 caps.zoom.max,
@@ -1609,39 +1611,17 @@
           });
           await video.play();
 
+          // ----------------------------------------------------
+          // PERBAIKAN 4: SCAN LOOP TANPA JEDA BLOKIR UI (ULTRA FAST)
+          // ----------------------------------------------------
+          let lastScanTime = 0;
+
           if (nativeDetector) {
-            const detectLoop = async () => {
+            const detectLoop = async (timestamp) => {
               if (!isScanning) return;
-
-              // CEK TIMEOUT PUDAR
-              if (!scanTimeoutTriggered && Date.now() - scanStartTime > 12000) {
-                scanTimeoutTriggered = true;
-                showFullManualInputPrompt();
-                return;
-              }
-
-              try {
-                const barcodes = await nativeDetector.detect(video);
-                if (barcodes.length > 0)
-                  processBarcodeDetected(
-                    barcodes[0].rawValue,
-                    barcodes[0].format.toUpperCase(),
-                  );
-              } catch (e) {}
-              setTimeout(() => {
-                if (isScanning)
-                  scanLoopFrame = requestAnimationFrame(detectLoop);
-              }, 80);
-            };
-            scanLoopFrame = requestAnimationFrame(detectLoop);
-          } else {
-            zxingReader = new ZXing.BrowserMultiFormatReader(getZXingHints());
-            zxingReader.timeBetweenDecodingAttempts = isHD ? 250 : 150;
-            zxingReader.decodeFromStream(
-              stream,
-              "videoElement",
-              (result, err) => {
-                if (!isScanning) return;
+              if (timestamp - lastScanTime >= 60) {
+                // 60ms interval (super agresif)
+                lastScanTime = timestamp;
 
                 if (
                   !scanTimeoutTriggered &&
@@ -1651,7 +1631,34 @@
                   showFullManualInputPrompt();
                   return;
                 }
-
+                try {
+                  const barcodes = await nativeDetector.detect(video);
+                  if (barcodes.length > 0)
+                    processBarcodeDetected(
+                      barcodes[0].rawValue,
+                      barcodes[0].format.toUpperCase(),
+                    );
+                } catch (e) {}
+              }
+              scanLoopFrame = requestAnimationFrame(detectLoop);
+            };
+            scanLoopFrame = requestAnimationFrame(detectLoop);
+          } else {
+            zxingReader = new ZXing.BrowserMultiFormatReader(getZXingHints());
+            zxingReader.timeBetweenDecodingAttempts = isHD ? 200 : 100;
+            zxingReader.decodeFromStream(
+              stream,
+              "videoElement",
+              (result, err) => {
+                if (!isScanning) return;
+                if (
+                  !scanTimeoutTriggered &&
+                  Date.now() - scanStartTime > 12000
+                ) {
+                  scanTimeoutTriggered = true;
+                  showFullManualInputPrompt();
+                  return;
+                }
                 if (result)
                   processBarcodeDetected(
                     result.getText(),
