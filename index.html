@@ -607,9 +607,7 @@
         font-size: 0.85rem;
       }
 
-      /* ========================================================
-         KUSTOMISASI SWEETALERT AGAR SAMA PERSIS SEPERTI GAMBAR 
-         ======================================================== */
+      /* KUSTOMISASI SWEETALERT */
       div:where(.swal2-container) {
         z-index: 10000 !important;
       }
@@ -646,14 +644,14 @@
         border-color: #38bdf8 !important;
       }
       .swal-dark-custom .swal2-confirm {
-        background-color: #10b981 !important; /* Hijau */
+        background-color: #10b981 !important;
         color: white !important;
         border-radius: 8px !important;
         font-weight: 700 !important;
         padding: 12px 24px !important;
       }
       .swal-dark-custom .swal2-cancel {
-        background-color: #475569 !important; /* Abu-abu */
+        background-color: #475569 !important;
         color: white !important;
         border-radius: 8px !important;
         font-weight: 700 !important;
@@ -671,6 +669,14 @@
       .hdr-b3 i {
         color: #fb7185;
         background: rgba(251, 113, 133, 0.15);
+      }
+      .hdr-b4 i {
+        color: #f59e0b;
+        background: rgba(245, 158, 11, 0.15);
+      }
+      .hdr-b5 i {
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.15);
       }
 
       .pull-indicator {
@@ -709,7 +715,7 @@
       <div id="view-scan" class="view-page active">
         <div class="card">
           <div class="card-header">
-            <i class="fas fa-camera-viewfinder"></i> BISMILLAH BISA
+            <i class="fas fa-camera-viewfinder"></i> LANCAR JAYAAAA
           </div>
           <div class="scanner-wrapper">
             <div class="scanner-container" id="scannerBox">
@@ -764,7 +770,7 @@
             </div>
           </div>
           <div class="input-group" style="margin-top: 15px; margin-bottom: 0">
-            <label>Input Manual (Cepat)</label>
+            <label>Input Manual</label>
             <div class="manual-input-wrapper">
               <input
                 type="text"
@@ -792,11 +798,12 @@
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
-                  <th>Golongan</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
                   <th>Panjang</th>
                   <th>Lebar</th>
-                  <th>Potongan</th>
-                  <th>M²</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
                   <th>Waktu</th>
                   <th>Aksi</th>
                 </tr>
@@ -815,11 +822,12 @@
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
-                  <th>Golongan</th>
-                  <th>Panjang(LEN)</th>
-                  <th>Lebar(WIDE)</th>
-                  <th>Potongan(SHT)</th>
-                  <th>M²(SM)</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
                   <th>Waktu</th>
                   <th>Aksi</th>
                 </tr>
@@ -838,16 +846,65 @@
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
-                  <th>Golongan</th>
-                  <th>Panjang(LEN)</th>
-                  <th>Lebar(WIDE)</th>
-                  <th>Potongan(PCS)</th>
-                  <th>M²</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
                   <th>Waktu</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="tableToday3"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header hdr-b4">
+            <i class="fas fa-cube"></i> Scan Hari ini - Barcode 4
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
+                  <th>Waktu</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableToday4"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header hdr-b5">
+            <i class="fas fa-cube"></i> Scan Hari ini - Barcode 5
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
+                  <th>Waktu</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableToday5"></tbody>
             </table>
           </div>
         </div>
@@ -887,7 +944,7 @@
               type="search"
               class="form-control"
               id="search"
-              placeholder="Cari serial / golongan..."
+              placeholder="Cari serial / LOG / BUNDLE..."
               onkeyup="renderDatabase()"
             />
           </div>
@@ -902,11 +959,12 @@
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
-                  <th>Golongan</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
                   <th>Panjang</th>
                   <th>Lebar</th>
-                  <th>Potongan</th>
-                  <th>M²</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
                   <th>Tgl</th>
                   <th>Jam</th>
                   <th>Aksi</th>
@@ -926,11 +984,12 @@
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
-                  <th>Golongan</th>
-                  <th>Panjang(LEN)</th>
-                  <th>Lebar(WIDE)</th>
-                  <th>Potongan(SHT)</th>
-                  <th>M²(SM)</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
                   <th>Tgl</th>
                   <th>Jam</th>
                   <th>Aksi</th>
@@ -950,17 +1009,68 @@
                 <tr>
                   <th>No</th>
                   <th>Kode</th>
-                  <th>Golongan</th>
-                  <th>Panjang(LEN)</th>
-                  <th>Lebar(WIDE)</th>
-                  <th>Potongan(PCS)</th>
-                  <th>M²</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
                   <th>Tgl</th>
                   <th>Jam</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
               <tbody id="tableDb3"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header hdr-b4">
+            <i class="fas fa-server"></i> Database - Barcode 4
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
+                  <th>Tgl</th>
+                  <th>Jam</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableDb4"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header hdr-b5">
+            <i class="fas fa-server"></i> Database - Barcode 5
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kode</th>
+                  <th>Log</th>
+                  <th>Bundle</th>
+                  <th>Panjang</th>
+                  <th>Lebar</th>
+                  <th>PCS</th>
+                  <th>M² / M³</th>
+                  <th>Tgl</th>
+                  <th>Jam</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableDb5"></tbody>
             </table>
           </div>
         </div>
@@ -1113,10 +1223,6 @@
         audioCtx = null,
         zxingReader = null;
 
-      // SISTEM TIMEOUT PINTAR
-      let scanStartTime = 0;
-      let scanTimeoutTriggered = false;
-
       const video = document.getElementById("videoElement");
       const Toast = Swal.mixin({
         toast: true,
@@ -1186,13 +1292,9 @@
         if (pageId === "view-database") renderDatabase();
       }
 
-      // ----------------------------------------------------
-      // PERBAIKAN 1: BUKA SEMUA FORMAT AGAR TIDAK ADA BARCODE YANG TERLEWAT
-      // ----------------------------------------------------
       let nativeDetector = null;
       if ("BarcodeDetector" in window) {
         try {
-          // Dengan tidak mendefinisikan array formats, sistem akan mengizinkan semua jenis barcode yang ada di bumi.
           nativeDetector = new BarcodeDetector();
         } catch (e) {
           nativeDetector = null;
@@ -1227,9 +1329,7 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
       }
 
-      // ==========================================
-      // FUNGSI AUTO PARSE & AUTO LEARN PINTAR BARCODE 2 & 3
-      // ==========================================
+      // AUTO PARSE DYNAMIC BARCODE 2 & 3
       function autoParseDynamic(code) {
         const prefix = code.substring(0, 8);
         if (masterDB[prefix]) {
@@ -1245,7 +1345,8 @@
               lebar: 15,
               potongan: 24,
               persegi: "10.08",
-              golongan: "FFP BX003187 (11)",
+              log: "FFP BX003187",
+              bundle: "11",
             };
           if (code.includes("8081"))
             return {
@@ -1254,7 +1355,8 @@
               lebar: 13,
               potongan: 24,
               persegi: "9.36",
-              golongan: "FFP BX004129 (9)",
+              log: "FFP BX004129",
+              bundle: "9",
             };
         }
         if (code.startsWith("159") || code.startsWith("10"))
@@ -1264,146 +1366,13 @@
             lebar: 14,
             potongan: 24,
             persegi: "10.25",
-            golongan: "10 (014085)",
+            log: "10",
+            bundle: "014085",
           };
         return null;
       }
 
-      // ==========================================
-      // POPUP DARURAT (MUNCUL JIKA TIMEOUT 12 DETIK GAGAL MEMBACA BARCODE PUDAR)
-      // ==========================================
-      function showFullManualInputPrompt() {
-        stopCamera();
-        Swal.fire({
-          title: "Input Data Darurat",
-          html: `
-            <div style="font-size:0.85rem; color:#8b9bb4; margin-bottom:15px; text-align:left; line-height:1.4;">
-              Sistem kesulitan membaca lekukan atau tinta pudar.<br>
-              Silakan masukkan dimensinya di bawah ini.<br>Sistem akan membuat Serial Otomatis.
-            </div>
-            <select id="t-jenis" class="swal2-select">
-              <option value="Barcode 3">Ini Barcode 3</option>
-              <option value="Barcode 2">Ini Barcode 2</option>
-              <option value="Barcode 1">Ini Barcode 1</option>
-            </select>
-            <input id="t-gol" class="swal2-input" placeholder="Golongan (Cth: FFP / 10(3))">
-            <input id="t-p" type="number" class="swal2-input" placeholder="Panjang (Cth: 300)">
-            <input id="t-l" type="number" step="0.1" class="swal2-input" placeholder="Lebar (Cth: 13.5)">
-            <input id="t-pot" type="number" class="swal2-input" placeholder="Potongan (Cth: 24)">
-          `,
-          customClass: { popup: "swal-dark-custom" },
-          showCancelButton: true,
-          confirmButtonText:
-            '<i class="fas fa-save" style="margin-right:5px;"></i> Simpan',
-          cancelButtonText: "Batal",
-          preConfirm: () => {
-            const j = document.getElementById("t-jenis").value;
-            const g = document.getElementById("t-gol").value.trim();
-            const p = parseFloat(document.getElementById("t-p").value);
-            const l = parseFloat(document.getElementById("t-l").value);
-            const pot = parseInt(document.getElementById("t-pot").value);
-
-            if (!g || isNaN(p) || isNaN(l) || isNaN(pot)) {
-              Swal.showValidationMessage(
-                "Semua dimensi wajib diisi dengan angka yang benar!",
-              );
-              return false;
-            }
-
-            const randomCode =
-              "MNL-" + Math.floor(100000 + Math.random() * 900000);
-            return {
-              kode: randomCode,
-              jenisBarcode: j,
-              golongan: g,
-              panjang: p,
-              lebar: l,
-              potongan: pot,
-              persegi: ((p * l * pot) / 10000).toFixed(2),
-            };
-          },
-        }).then((res) => {
-          if (res.isConfirmed) {
-            const data = res.value;
-            scannedCodesSet.add(data.kode);
-            simpanData(data.kode, "MANUAL_TIMEOUT", data);
-          }
-          if (document.getElementById("view-scan").classList.contains("active"))
-            setTimeout(toggleScan, 300);
-        });
-      }
-
-      // ==========================================
-      // POPUP MASTER DATA BARU
-      // ==========================================
-      function promptNewMasterData(code, format) {
-        if (isScanning) stopCamera();
-        let predictedType =
-          code.startsWith("15") || code.startsWith("10")
-            ? "Barcode 2"
-            : code.startsWith("86")
-              ? "Barcode 1"
-              : "Barcode 3";
-
-        Swal.fire({
-          title: "Master Data Baru!",
-          html: `
-            <div style="font-size:0.85rem; color:#8b9bb4; margin-bottom:15px; text-align:left; line-height:1.4;">
-              Sistem mendeteksi Nomor Barcode yang belum dikenali:
-              <b style="color:#ffffff; font-size:1rem; letter-spacing: 0.5px; word-break: break-all; display:block; margin: 8px 0;">${code}</b>
-              Silakan masukkan dimensinya 1x saja.<br>Sistem akan mengingatnya selamanya.
-            </div>
-            <select id="m-jenis" class="swal2-select">
-              <option value="Barcode 3" ${predictedType === "Barcode 3" ? "selected" : ""}>Ini Barcode 3</option>
-              <option value="Barcode 2" ${predictedType === "Barcode 2" ? "selected" : ""}>Ini Barcode 2</option>
-              <option value="Barcode 1" ${predictedType === "Barcode 1" ? "selected" : ""}>Ini Barcode 1</option>
-            </select>
-            <input id="m-gol" class="swal2-input" placeholder="Golongan (Cth: FFP / 10(3))">
-            <input id="m-p" type="number" class="swal2-input" placeholder="Panjang (Cth: 300)">
-            <input id="m-l" type="number" step="0.1" class="swal2-input" placeholder="Lebar (Cth: 13.5)">
-            <input id="m-pot" type="number" class="swal2-input" placeholder="Potongan (Cth: 24)">
-          `,
-          customClass: { popup: "swal-dark-custom" },
-          showCancelButton: true,
-          confirmButtonText:
-            '<i class="fas fa-save" style="margin-right:5px;"></i> Simpan',
-          cancelButtonText: "Batal",
-          preConfirm: () => {
-            const j = document.getElementById("m-jenis").value;
-            const g = document.getElementById("m-gol").value.trim();
-            const p = parseFloat(document.getElementById("m-p").value);
-            const l = parseFloat(document.getElementById("m-l").value);
-            const pot = parseInt(document.getElementById("m-pot").value);
-
-            if (!g || isNaN(p) || isNaN(l) || isNaN(pot)) {
-              Swal.showValidationMessage(`Semua kolom wajib diisi!`);
-              return false;
-            }
-            return {
-              jenisBarcode: j,
-              golongan: g,
-              panjang: p,
-              lebar: l,
-              potongan: pot,
-              persegi: ((p * l * pot) / 10000).toFixed(2),
-            };
-          },
-        }).then((res) => {
-          if (res.isConfirmed) {
-            const data = res.value;
-            data.kode = code;
-            masterDB[code] = data;
-            masterDB[code.substring(0, 8)] = data;
-
-            localStorage.setItem("SCMMasterDB", JSON.stringify(masterDB));
-            scannedCodesSet.add(code);
-            simpanData(code, format, data);
-          }
-          if (document.getElementById("view-scan").classList.contains("active"))
-            setTimeout(toggleScan, 300);
-        });
-      }
-
+      // PARSER BARCODE 1
       function parseBarcode1(raw) {
         let cleanRaw = raw.trim().toUpperCase();
         if (cleanRaw.startsWith("86") && cleanRaw.length >= 24) {
@@ -1413,16 +1382,22 @@
               l_str = cleanRaw.slice(-12, -9),
               ext_str = cleanRaw.slice(-16, -12),
               prefix = cleanRaw.slice(2, -16);
-            let golongan = prefix.replace(/^0+/, "");
-            if (!golongan) golongan = "-";
+
+            // Extract LOG (strip leading zeros)
+            let logVal = prefix.replace(/^0+/, "");
+            if (!logVal) logVal = "-";
+
+            // Extract BUNDLE
+            const extNum = parseInt(ext_str, 10);
+            let bundleVal = isNaN(extNum)
+              ? ext_str
+              : extNum.toString().padStart(3, "0");
+
             const p_indo = parseInt(l_str, 10),
               l_indo = parseInt(w_str, 10) / 10,
               potongan = parseInt(p_str, 10);
-            const persegi = (p_indo * l_indo * potongan) / 10000,
-              extNum = parseInt(ext_str, 10);
-            const golonganDisplay = !isNaN(extNum)
-              ? `${golongan} (${extNum.toString().padStart(3, "0")})`
-              : golongan;
+            const persegi = (p_indo * l_indo * potongan) / 10000;
+
             if (!isNaN(p_indo) && !isNaN(l_indo) && !isNaN(potongan))
               return {
                 jenisBarcode: "Barcode 1",
@@ -1430,13 +1405,63 @@
                 lebar: l_indo,
                 potongan: potongan,
                 persegi: persegi.toFixed(2),
-                golongan: golonganDisplay,
+                log: logVal,
+                bundle: bundleVal,
               };
           } catch (e) {}
         }
         return null;
       }
 
+      // PARSER BARCODE 4
+      function parseBarcode4(code) {
+        // Pola: 8 digit (Log) + 2 digit (Bundle) + 3 digit (P) + 3 digit (L) + 2 digit (PCS) + M3
+        let match = code.match(/^(\d{8})(\d{2})(\d{3})(\d{3})(\d{2})(\d+)$/);
+        if (match) {
+          let m3Val = match[6];
+          m3Val = m3Val.includes(".")
+            ? parseFloat(m3Val).toFixed(2)
+            : (parseFloat(m3Val) / 100).toFixed(2);
+
+          return {
+            jenisBarcode: "Barcode 4",
+            log: match[1],
+            bundle: match[2],
+            panjang: parseInt(match[3], 10),
+            lebar: parseInt(match[4], 10),
+            potongan: parseInt(match[5], 10),
+            persegi: m3Val,
+          };
+        }
+        return null;
+      }
+
+      // PARSER BARCODE 5
+      function parseBarcode5(code) {
+        // Pola: LOG(6-2-3-2) + 2 digit (Bundle) + 3 digit (P) + 2 digit (L) + 2 digit (PCS) + M3
+        let match = code.match(
+          /^(\d{6}-\d{2}-\d{3}-\d{2})(\d{2})(\d{3})(\d{2})(\d{2})(\d+)$/,
+        );
+        if (match) {
+          let m3Val = match[6];
+          m3Val = m3Val.includes(".")
+            ? parseFloat(m3Val).toFixed(2)
+            : (parseFloat(m3Val) / 100).toFixed(2);
+
+          return {
+            jenisBarcode: "Barcode 5",
+            log: match[1],
+            bundle: match[2],
+            panjang: parseInt(match[3], 10),
+            lebar: parseInt(match[4], 10),
+            potongan: parseInt(match[5], 10),
+            persegi: m3Val,
+          };
+        }
+        return null;
+      }
+
+      // PROSES DETEKSI SELURUH BARCODE
       function processBarcodeDetected(rawCode, format) {
         let code = rawCode
           .trim()
@@ -1444,9 +1469,6 @@
           .replace(/O/g, "0")
           .replace(/[^A-Z0-9-.\/]/g, "");
         if (code.length < 6) return;
-
-        scanStartTime = Date.now();
-        scanTimeoutTriggered = false;
 
         if (scannedCodesSet.has(code)) {
           const now = Date.now();
@@ -1458,11 +1480,14 @@
           return;
         }
 
+        // Cek Database Master (Format Lama)
         if (masterDB[code]) {
           scannedCodesSet.add(code);
           simpanData(code, format, masterDB[code]);
           return;
         }
+
+        // Cek Barcode 1
         let b1Data = parseBarcode1(code);
         if (b1Data) {
           scannedCodesSet.add(code);
@@ -1470,6 +1495,7 @@
           return;
         }
 
+        // Cek Barcode 2 & 3
         let b23Data = autoParseDynamic(code);
         if (b23Data) {
           scannedCodesSet.add(code);
@@ -1477,7 +1503,29 @@
           return;
         }
 
-        promptNewMasterData(code, format);
+        // Cek Barcode 4
+        let b4Data = parseBarcode4(code);
+        if (b4Data) {
+          scannedCodesSet.add(code);
+          simpanData(code, format, b4Data);
+          return;
+        }
+
+        // Cek Barcode 5
+        let b5Data = parseBarcode5(code);
+        if (b5Data) {
+          scannedCodesSet.add(code);
+          simpanData(code, format, b5Data);
+          return;
+        }
+
+        // Jika Format Tidak Dikenali Sama Sekali
+        const now = Date.now();
+        if (now - lastErrorTime > 2000) {
+          triggerErrorFeedback();
+          Toast.fire({ icon: "error", title: "Format barcode tidak dikenali" });
+          lastErrorTime = now;
+        }
       }
 
       function stopCamera() {
@@ -1506,16 +1554,12 @@
         btn.classList.remove("stop");
       }
 
-      // ----------------------------------------------------
-      // PERBAIKAN 2: SUNTIKAN 60-FPS & RESOLUSI OPTIMAL
-      // ----------------------------------------------------
       async function getOptimizedStream(requestHD, camType) {
         const mode =
           camType === "environment" ? { ideal: "environment" } : "user";
         let stream = null;
 
         if (requestHD) {
-          // Menyuntikkan FPS tinggi (60fps) agar tidak terjadi patah-patah saat kamera bergeser mencari fokus barcode melengkung
           try {
             stream = await navigator.mediaDevices.getUserMedia({
               video: {
@@ -1565,29 +1609,23 @@
         btn.classList.add("stop");
         isScanning = true;
 
-        scanStartTime = Date.now();
-        scanTimeoutTriggered = false;
-
         try {
           let stream = await getOptimizedStream(isHD, currentCam);
           video.srcObject = stream;
           streamTrack = stream.getVideoTracks()[0];
 
-          // ----------------------------------------------------
-          // PERBAIKAN 3: SUNTIKAN FOKUS MAKRO & OPTICAL ZOOM
-          // ----------------------------------------------------
           try {
             const caps = streamTrack.getCapabilities();
             let advancedConstraints = {};
             let applyConstraints = false;
 
-            // Prioritas 1: Jika HP Punya Lensa Makro
             if (caps.focusMode && caps.focusMode.includes("macro")) {
               advancedConstraints.focusMode = "macro";
               applyConstraints = true;
-            }
-            // Prioritas 2: Fokus Terus-Menerus
-            else if (caps.focusMode && caps.focusMode.includes("continuous")) {
+            } else if (
+              caps.focusMode &&
+              caps.focusMode.includes("continuous")
+            ) {
               advancedConstraints.focusMode = "continuous";
               applyConstraints = true;
             }
@@ -1611,33 +1649,21 @@
           });
           await video.play();
 
-          // ----------------------------------------------------
-          // PERBAIKAN 4: SCAN LOOP TANPA JEDA BLOKIR UI (ULTRA FAST)
-          // ----------------------------------------------------
           let lastScanTime = 0;
 
           if (nativeDetector) {
             const detectLoop = async (timestamp) => {
               if (!isScanning) return;
               if (timestamp - lastScanTime >= 60) {
-                // 60ms interval (super agresif)
                 lastScanTime = timestamp;
-
-                if (
-                  !scanTimeoutTriggered &&
-                  Date.now() - scanStartTime > 12000
-                ) {
-                  scanTimeoutTriggered = true;
-                  showFullManualInputPrompt();
-                  return;
-                }
                 try {
                   const barcodes = await nativeDetector.detect(video);
-                  if (barcodes.length > 0)
+                  if (barcodes.length > 0) {
                     processBarcodeDetected(
                       barcodes[0].rawValue,
                       barcodes[0].format.toUpperCase(),
                     );
+                  }
                 } catch (e) {}
               }
               scanLoopFrame = requestAnimationFrame(detectLoop);
@@ -1651,21 +1677,14 @@
               "videoElement",
               (result, err) => {
                 if (!isScanning) return;
-                if (
-                  !scanTimeoutTriggered &&
-                  Date.now() - scanStartTime > 12000
-                ) {
-                  scanTimeoutTriggered = true;
-                  showFullManualInputPrompt();
-                  return;
-                }
-                if (result)
+                if (result) {
                   processBarcodeDetected(
                     result.getText(),
                     result.getBarcodeFormat
                       ? result.getBarcodeFormat().toString()
                       : "UNKNOWN",
                   );
+                }
               },
             );
           }
@@ -1799,18 +1818,24 @@
         )
           .toISOString()
           .split("T")[0];
+
+        // Memastikan kompabilitas bila ada data lama
+        const finalLog = parsedData.log || parsedData.golongan || "-";
+        const finalBundle = parsedData.bundle || "-";
+
         const newData = {
           id: Date.now(),
           scannedAt: Date.now(),
           kode: kode,
           jenis: parsedData.jenisBarcode,
+          log: finalLog,
+          bundle: finalBundle,
           panjang: parsedData.panjang,
           lebar: parsedData.lebar,
           potongan: parsedData.potongan,
           persegi: parsedData.persegi,
           tanggal: tglHariIni,
           jam: nowDate.toTimeString().split(" ")[0],
-          golongan: parsedData.golongan,
           format: barcodeFormat,
         };
         allData.push(newData);
@@ -1836,20 +1861,41 @@
       function createTableRows(dataArray, tableIdStr) {
         const tbody = document.getElementById(tableIdStr);
         tbody.innerHTML = "";
+        let totalM2 = 0; // Inisialisasi Total Penjumlahan M2/M3
+
         if (dataArray.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding: 40px; color: var(--text-muted); font-weight:700;">Data tidak tersedia</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding: 40px; color: var(--text-muted); font-weight:700;">Data tidak tersedia</td></tr>`;
           return;
         }
+
         dataArray.forEach((i, idx) => {
+          const m2Val = parseFloat(i.persegi) || 0;
+          totalM2 += m2Val; // Menjumlahkan M2/M3
+
+          const logDisp = i.log || i.golongan || "-";
+          const bundleDisp = i.bundle || "-";
+
           const tr = document.createElement("tr");
           let renderKode = `<span class="badge">${i.kode}</span>`;
           if (tableIdStr.includes("Db")) {
-            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${i.golongan}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${formatTgl(i.tanggal)}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'db')"><i class="fas fa-trash"></i></button></td>`;
+            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${logDisp}</b></td><td><b>${bundleDisp}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${formatTgl(i.tanggal)}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'db')"><i class="fas fa-trash"></i></button></td>`;
           } else {
-            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${i.golongan}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'today')"><i class="fas fa-trash"></i></button></td>`;
+            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${logDisp}</b></td><td><b>${bundleDisp}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'today')"><i class="fas fa-trash"></i></button></td>`;
           }
           tbody.appendChild(tr);
         });
+
+        // Menambahkan Baris Total Rekap M2/M3 Paling Bawah
+        const totalTr = document.createElement("tr");
+        totalTr.style.backgroundColor = "rgba(56, 189, 248, 0.1)";
+        if (tableIdStr.includes("Db")) {
+          // Colspan 7 (No s/d Potongan)
+          totalTr.innerHTML = `<td colspan="7" style="text-align:right; font-weight:800; color:#38bdf8;">TOTAL (M² / M³):</td><td style="font-weight:800; color:#10b981;">${totalM2.toFixed(2)}</td><td colspan="3"></td>`;
+        } else {
+          // Colspan 7 (No s/d Potongan)
+          totalTr.innerHTML = `<td colspan="7" style="text-align:right; font-weight:800; color:#38bdf8;">TOTAL (M² / M³):</td><td style="font-weight:800; color:#10b981;">${totalM2.toFixed(2)}</td><td colspan="2"></td>`;
+        }
+        tbody.appendChild(totalTr);
       }
 
       function renderToday() {
@@ -1859,6 +1905,7 @@
         )
           .toISOString()
           .split("T")[0];
+
         createTableRows(
           allData
             .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 1")
@@ -1877,6 +1924,18 @@
             .sort((a, b) => b.scannedAt - a.scannedAt),
           "tableToday3",
         );
+        createTableRows(
+          allData
+            .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 4")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableToday4",
+        );
+        createTableRows(
+          allData
+            .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 5")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableToday5",
+        );
       }
 
       function renderDatabase() {
@@ -1886,14 +1945,20 @@
         let filtered = allData.filter((i) => {
           if (start && i.tanggal < start) return false;
           if (end && i.tanggal > end) return false;
+
+          const logDisp = i.log || i.golongan || "";
+          const bundleDisp = i.bundle || "";
+
           if (
             search &&
             !i.kode.toLowerCase().includes(search) &&
-            !i.golongan.toLowerCase().includes(search)
+            !logDisp.toLowerCase().includes(search) &&
+            !bundleDisp.toLowerCase().includes(search)
           )
             return false;
           return true;
         });
+
         createTableRows(
           filtered
             .filter((i) => i.jenis === "Barcode 1")
@@ -1911,6 +1976,18 @@
             .filter((i) => i.jenis === "Barcode 3")
             .sort((a, b) => b.scannedAt - a.scannedAt),
           "tableDb3",
+        );
+        createTableRows(
+          filtered
+            .filter((i) => i.jenis === "Barcode 4")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableDb4",
+        );
+        createTableRows(
+          filtered
+            .filter((i) => i.jenis === "Barcode 5")
+            .sort((a, b) => b.scannedAt - a.scannedAt),
+          "tableDb5",
         );
       }
 
@@ -1969,26 +2046,50 @@
         });
       }
 
-      // ==========================================
-      // SISTEM SHARE WHATSAPP / EXPORT DATA
-      // ==========================================
       function getExcelBlob(dataArray) {
         const wb = XLSX.utils.book_new();
-        ["Barcode 1", "Barcode 2", "Barcode 3"].forEach((type) => {
+        [
+          "Barcode 1",
+          "Barcode 2",
+          "Barcode 3",
+          "Barcode 4",
+          "Barcode 5",
+        ].forEach((type) => {
           const typeData = dataArray.filter((i) => i.jenis === type);
           if (typeData.length > 0) {
             typeData.sort((a, b) => a.scannedAt - b.scannedAt);
-            const dt = typeData.map((i, idx) => ({
-              No: idx + 1,
-              "Kode Barcode": i.kode,
-              Golongan: i.golongan,
-              Panjang: i.panjang,
-              Lebar: i.lebar,
-              Potongan: i.potongan,
-              "Persegi (m2)": i.persegi,
-              Tanggal: formatTgl(i.tanggal),
-              Jam: i.jam,
-            }));
+
+            let sumM2 = 0;
+            const dt = typeData.map((i, idx) => {
+              sumM2 += parseFloat(i.persegi) || 0;
+              return {
+                No: idx + 1,
+                "Kode Barcode": i.kode,
+                LOG: i.log || i.golongan || "-",
+                BUNDLE: i.bundle || "-",
+                Panjang: i.panjang,
+                Lebar: i.lebar,
+                Potongan: i.potongan,
+                "M2/M3": i.persegi,
+                Tanggal: formatTgl(i.tanggal),
+                Jam: i.jam,
+              };
+            });
+
+            // Rekap Total M2 Paling Bawah
+            dt.push({
+              No: "",
+              "Kode Barcode": "",
+              LOG: "",
+              BUNDLE: "",
+              Panjang: "",
+              Lebar: "",
+              Potongan: "TOTAL (M2/M3):",
+              "M2/M3": sumM2.toFixed(2),
+              Tanggal: "",
+              Jam: "",
+            });
+
             XLSX.utils.book_append_sheet(
               wb,
               XLSX.utils.json_to_sheet(dt),
@@ -2010,26 +2111,32 @@
         doc.setFontSize(10);
         doc.setTextColor(100);
         doc.text(`Tipe Laporan: ${label.replace(/_/g, " ")}`, 40, 55);
+
         const tableColumn = [
           "No",
           "Jenis",
           "Kode",
-          "Gol",
+          "LOG",
+          "BUNDLE",
           "P",
           "L",
           "Pot",
-          "M2",
+          "M2/M3",
           "Tanggal",
         ];
         const tableRows = [];
+        let totalM2 = 0;
+
         dataArray
           .sort((a, b) => (a.jenis || "").localeCompare(b.jenis || ""))
           .forEach((i, idx) => {
+            totalM2 += parseFloat(i.persegi) || 0;
             tableRows.push([
               idx + 1,
               i.jenis,
               i.kode,
-              i.golongan,
+              i.log || i.golongan || "-",
+              i.bundle || "-",
               i.panjang,
               i.lebar,
               i.potongan,
@@ -2037,6 +2144,20 @@
               formatTgl(i.tanggal),
             ]);
           });
+
+        tableRows.push([
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "TOTAL:",
+          totalM2.toFixed(2),
+          "",
+        ]);
+
         doc.autoTable({
           head: [tableColumn],
           body: tableRows,
@@ -2114,7 +2235,6 @@
         }
       }
 
-      // MENU PROMPT UNDUH ATAU SHARE
       function actionPrompt(format, periodType) {
         const period =
           periodType === "harian" ? "Harian" : "Seluruh Master Database";
@@ -2149,7 +2269,6 @@
         });
       }
 
-      // Jembatan Fungsi onClick HTML ke Fungsi Baru
       window.downloadExcelHarian = () => actionPrompt("excel", "harian");
       window.downloadPDFHarian = () => actionPrompt("pdf", "harian");
       window.downloadExcelSemua = () => actionPrompt("excel", "semua");
