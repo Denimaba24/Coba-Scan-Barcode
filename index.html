@@ -715,7 +715,7 @@
       <div id="view-scan" class="view-page active">
         <div class="card">
           <div class="card-header">
-            <i class="fas fa-camera-viewfinder"></i> MERDEKA!
+            <i class="fas fa-camera-viewfinder"></i> LANCAR JAYAAAA
           </div>
           <div class="scanner-wrapper">
             <div class="scanner-container" id="scannerBox">
@@ -893,6 +893,7 @@
               <thead>
                 <tr>
                   <th>No</th>
+                  <th>Kode</th>
                   <th>Log</th>
                   <th>Bundle</th>
                   <th>Panjang</th>
@@ -1057,6 +1058,7 @@
               <thead>
                 <tr>
                   <th>No</th>
+                  <th>Kode</th>
                   <th>Log</th>
                   <th>Bundle</th>
                   <th>Panjang</th>
@@ -1482,20 +1484,26 @@
 
       // Parser Barcode 4
       function parseBarcode4(code) {
-        // Membersihkan huruf, hanya menyisakan angka dan desimal
         let cleanNum = code.replace(/[^0-9.]/g, "");
 
-        // Pola SANGAT ketat: (Log 8 + Bundle 2)? + Kode(10) + P(3) + L(3) + PCS(2) + M3
-        // Ini memastikan Barcode 5 tidak akan tertangkap masuk ke Barcode 4 karena jumlah digitnya dikunci.
+        // Pola SANGAT ketat agar tidak tertukar dengan Barcode 5:
+        // (Log 8 + Bundle 2)? + Kode(10) + P(3) + L(3) + PCS(2) + M3(1-5 digit, opsional desimal)
+        // L pada Barcode 4 SELALU 3 digit (contoh: 010, 014).
         let match = cleanNum.match(
-          /^(?:(\d{8})(\d{2}))?(\d{10})(\d{3})(\d{3})(\d{2})(\d+\.?\d*)$/,
+          /^(?:(\d{8})(\d{2}))?(\d{10})(\d{3})(\d{3})(\d{2})(\d{1,5}(?:\.\d+)?)$/,
         );
 
         if (match) {
+          // Pencegahan ekstra: Jika panjang digit mencurigakan seperti Barcode 5 (>=24) dan diawali 214
+          if (cleanNum.length >= 24 && cleanNum.startsWith("214")) {
+            return null;
+          }
+
           let m3Val = match[7];
           m3Val = m3Val.includes(".")
             ? parseFloat(m3Val).toFixed(2)
             : (parseFloat(m3Val) / 100).toFixed(2);
+
           return {
             jenisBarcode: "Barcode 4",
             log: match[1] || "-",
@@ -1512,47 +1520,73 @@
 
       // Parser Barcode 5
       function parseBarcode5(code) {
-        // Membersihkan huruf, hanya menyisakan angka dan desimal
         let cleanNum = code.replace(/[^0-9.]/g, "");
 
-        // Pola 1 Ketat: Log(13) + Bundle(2) + P(3) + L(2) + PCS(2) + M3
-        let match1 = cleanNum.match(
-          /^(\d{13})(\d{2})(\d{3})(\d{2})(\d{2})(\d+\.?\d*)$/,
-        );
-        if (match1) {
-          let m3Val = match1[6];
-          m3Val = m3Val.includes(".")
-            ? parseFloat(m3Val).toFixed(2)
-            : (parseFloat(m3Val) / 100).toFixed(2);
-          return {
-            jenisBarcode: "Barcode 5",
-            log: match1[1],
-            bundle: match1[2],
-            panjang: parseInt(match1[3], 10),
-            lebar: parseInt(match1[4], 10),
-            potongan: parseInt(match1[5], 10),
-            persegi: m3Val,
-          };
-        }
+        // KUNCI UTAMA: Ciri khas Barcode 5 adalah awalan EU pada teks raw
+        // ATAU panjang total ~24-27 digit yang selalu diawali angka 21 (misal 214449...)
+        let isB5 =
+          code.includes("EU") ||
+          (cleanNum.length >= 24 &&
+            cleanNum.length <= 27 &&
+            cleanNum.startsWith("21"));
 
-        // Pola 2 Ketat (Antisipasi scanner membaca berurutan dari gambar bawah):
-        // Log(13) + Bundle(2) + PCS(2) + P(3) + L(2) + M3
-        let match2 = cleanNum.match(
-          /^(\d{13})(\d{2})(\d{2})(\d{3})(\d{2})(\d+\.?\d*)$/,
-        );
-        if (match2) {
-          let m3Val = match2[6];
-          m3Val = m3Val.includes(".")
-            ? parseFloat(m3Val).toFixed(2)
-            : (parseFloat(m3Val) / 100).toFixed(2);
+        if (isB5) {
+          // Log B5 selalu 13 digit di awal
+          let log = cleanNum.substring(0, 13);
+          let sisa = cleanNum.substring(13);
+
+          // Pola 1 (Sesuai Gambar): Bundle(2) + PCS(2) + P(3) + L(2) + M3(1-5 digit)
+          // L pada Barcode 5 SELALU 2 digit (contoh: 13, 17)
+          let match2 = sisa.match(
+            /^(\d{2})(\d{2})(\d{3})(\d{2})(\d{1,5}(?:\.\d+)?)$/,
+          );
+          if (match2) {
+            let m3Val = match2[5];
+            m3Val = m3Val.includes(".")
+              ? parseFloat(m3Val).toFixed(2)
+              : (parseFloat(m3Val) / 100).toFixed(2);
+            return {
+              jenisBarcode: "Barcode 5",
+              log: log,
+              bundle: match2[1],
+              potongan: parseInt(match2[2], 10), // Ini PCS
+              panjang: parseInt(match2[3], 10), // Ini Panjang
+              lebar: parseInt(match2[4], 10), // Ini Lebar
+              persegi: m3Val,
+            };
+          }
+
+          // Pola 2 (Alternatif posisi scanner): Bundle(2) + P(3) + L(2) + PCS(2) + M3
+          let match1 = sisa.match(
+            /^(\d{2})(\d{3})(\d{2})(\d{2})(\d{1,5}(?:\.\d+)?)$/,
+          );
+          if (match1) {
+            let m3Val = match1[5];
+            m3Val = m3Val.includes(".")
+              ? parseFloat(m3Val).toFixed(2)
+              : (parseFloat(m3Val) / 100).toFixed(2);
+            return {
+              jenisBarcode: "Barcode 5",
+              log: log,
+              bundle: match1[1],
+              panjang: parseInt(match1[2], 10),
+              lebar: parseInt(match1[3], 10),
+              potongan: parseInt(match1[4], 10),
+              persegi: m3Val,
+            };
+          }
+
+          // Jaring Pengaman (Fallback): Jika ada bagian terpotong/buram tapi ini FIX Barcode 5
+          // Mencegah data dilempar dan dibaca salah oleh parser Barcode 4.
           return {
             jenisBarcode: "Barcode 5",
-            log: match2[1],
-            bundle: match2[2],
-            potongan: parseInt(match2[3], 10), // PCS
-            panjang: parseInt(match2[4], 10), // P
-            lebar: parseInt(match2[5], 10), // L
-            persegi: m3Val,
+            log: log,
+            bundle: "-",
+            panjang: 0,
+            lebar: 0,
+            potongan: 0,
+            persegi: "0.00",
+            kodeKhusus: code,
           };
         }
         return null;
