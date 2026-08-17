@@ -34,6 +34,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
+    <!-- TAMBAHAN: Library Tesseract.js untuk OCR membaca Teks Label -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
     <style>
       :root {
         --primary: #3b82f6;
@@ -607,7 +610,6 @@
         font-size: 0.85rem;
       }
 
-      /* KUSTOMISASI SWEETALERT */
       div:where(.swal2-container) {
         z-index: 10000 !important;
       }
@@ -715,7 +717,7 @@
       <div id="view-scan" class="view-page active">
         <div class="card">
           <div class="card-header">
-            <i class="fas fa-camera-viewfinder"></i> LANCAR JAYAAAA
+            <i class="fas fa-camera-viewfinder"></i> MERDEKA
           </div>
           <div class="scanner-wrapper">
             <div class="scanner-container" id="scannerBox">
@@ -762,7 +764,7 @@
                 id="btnAction"
                 onclick="toggleScan()"
               >
-                <i class="fas fa-play" style="margin-right: 8px"></i> MULAI
+                <i class="fas fa-play" style="margin-right: 8px"></i> SCAN
               </button>
               <button class="btn btn-icon" onclick="switchCamera()">
                 <i class="fas fa-camera-rotate"></i>
@@ -787,7 +789,9 @@
         </div>
       </div>
 
+      <!-- VIEW SESSION & VIEW DATABASE & VIEW EXPORT TETAP SAMA SEPERTI ASLINYA -->
       <div id="view-session" class="view-page">
+        <!-- Tables for Today Data (Barcode 1 - 5) -->
         <div class="card">
           <div class="card-header hdr-b1">
             <i class="fas fa-cube"></i> Scan Hari ini - Barcode 1
@@ -915,10 +919,7 @@
           <div class="card-header">
             <i class="fas fa-filter"></i> Filter Master Database
           </div>
-          <div
-            class="filter-grid"
-            style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"
-          >
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
             <div class="input-group" style="margin-bottom: 0">
               <label>Mulai Tanggal</label
               ><input
@@ -949,6 +950,7 @@
             />
           </div>
         </div>
+        <!-- Tables for DB Data (Barcode 1 - 5) -->
         <div class="card">
           <div class="card-header hdr-b1">
             <i class="fas fa-server"></i> Database - Barcode 1
@@ -1081,7 +1083,6 @@
           <div class="card-header">
             <i class="fas fa-file-export"></i> Pusat Unduhan & Share Laporan
           </div>
-
           <label
             style="
               display: block;
@@ -1118,7 +1119,6 @@
               <div>Data PDF Harian</div>
             </button>
           </div>
-
           <label
             style="
               display: block;
@@ -1156,7 +1156,6 @@
               <div>Master PDF Database</div>
             </button>
           </div>
-
           <hr
             style="
               border: none;
@@ -1264,13 +1263,11 @@
               touchStartY = 0;
               pullIndicator.style.opacity = "0";
               Swal.fire({
-                title: "Menyegarkan Kamera...",
+                title: "Menyegarkan...",
                 timer: 1000,
                 background: "rgba(15, 23, 42, 0.95)",
                 color: "#fff",
-                didOpen: () => {
-                  Swal.showLoading();
-                },
+                didOpen: () => Swal.showLoading(),
               }).then(() => location.reload());
             }
           }
@@ -1332,14 +1329,118 @@
         if (audioCtx.state === "suspended") audioCtx.resume();
       }
 
-      function showFullManualInputPrompt() {
-        stopCamera();
+      // --- LOGIC OCR KHUSUS BACA TEKS DILUAR BARCODE ---
+      function captureFrame() {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/jpeg", 1.0);
+      }
+
+      async function runOCR(imageData, scannedBarcodeData) {
+        Swal.fire({
+          title: "Memindai Teks Label...",
+          html: '<div style="color:#cbd5e1; font-size:0.85rem; margin-top:10px;">ID tertangkap, mengekstrak dimensi menggunakan AI OCR...</div>',
+          allowOutsideClick: false,
+          background: "rgba(15, 23, 42, 0.95)",
+          color: "#fff",
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+
+        try {
+          const result = await Tesseract.recognize(imageData, "eng");
+          const extractedText = result.data.text;
+
+          let parsedData = parseOCRData(extractedText, scannedBarcodeData);
+
+          if (parsedData) {
+            Swal.close();
+            simpanData(scannedBarcodeData, "OCR", parsedData);
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "OCR Gagal Membaca",
+              text: "Label teks buram atau tidak terbaca. Harap masukkan manual.",
+              customClass: { popup: "swal-dark-custom" },
+            }).then(() => showFullManualInputPrompt(scannedBarcodeData));
+          }
+        } catch (err) {
+          Swal.fire({
+            icon: "error",
+            title: "Error OCR",
+            customClass: { popup: "swal-dark-custom" },
+          });
+          showFullManualInputPrompt(scannedBarcodeData);
+        }
+      }
+
+      function parseOCRData(text, fallbackBarcode) {
+        let t = text.toUpperCase().replace(/\n/g, " ").replace(/,/g, ".");
+
+        // DETEKSI TEKS BARCODE 5
+        let b5LogMatch = t.match(/(21\d{4}-\d{2}-\d{3}-\d{2})/);
+        if (b5LogMatch) {
+          let log = b5LogMatch[1];
+          let bundle = log.split("-")[1]; // Bagian '11' pada '214449-11-...'
+
+          // Mencari sekuens angka: [2 digit PCS] [3 digit P] [2/3 digit L] [M3 desimal]
+          let vals = t.match(
+            /(\d{2})\s+[^0-9]{1,4}\s+(\d{3})\s+[^0-9]{1,4}\s+(\d{2,3})\s+[^0-9]{1,4}\s+(\d+\.\d+)/,
+          );
+          if (vals) {
+            return {
+              jenisBarcode: "Barcode 5",
+              log: log,
+              bundle: bundle,
+              kodeKhusus: fallbackBarcode,
+              potongan: parseInt(vals[1]), // PCS
+              panjang: parseInt(vals[2]), // P
+              lebar: parseInt(vals[3]), // L
+              persegi: parseFloat(vals[4]).toFixed(2), // M3
+            };
+          }
+        }
+
+        // DETEKSI TEKS BARCODE 4
+        if (t.includes("OAK") || t.match(/(00\d{6})/)) {
+          let b4LogMatch = t.match(/(00\d{6})/);
+          let log = b4LogMatch ? b4LogMatch[1] : "-";
+
+          let bMatch = t.match(/00\d{6}[^\d]*(\d{2})/);
+          let bundle = bMatch ? bMatch[1] : "-";
+
+          // Sekuens untuk Barcode 4: 310 010 32 9.92
+          let seq = t.match(/(\d{3})\s+(\d{3})\s+(\d{2})\s+(\d+\.\d+)/);
+          if (seq) {
+            return {
+              jenisBarcode: "Barcode 4",
+              log: log,
+              bundle: bundle,
+              kodeKhusus: fallbackBarcode,
+              panjang: parseInt(seq[1]),
+              lebar: parseInt(seq[2]),
+              potongan: parseInt(seq[3]),
+              persegi: parseFloat(seq[4]).toFixed(2),
+            };
+          }
+        }
+        return null;
+      }
+
+      function showFullManualInputPrompt(prefilledKode = null) {
+        if (isScanning) stopCamera();
+        const genCode =
+          prefilledKode || "MNL-" + Math.floor(100000 + Math.random() * 900000);
+
         Swal.fire({
           title: "Input Data Darurat",
           html: `
             <div style="font-size:0.85rem; color:#8b9bb4; margin-bottom:15px; text-align:left; line-height:1.4;">
-              Sistem kesulitan membaca lekukan atau tinta pudar.<br>
-              Silakan masukkan dimensinya di bawah ini.<br>Sistem akan membuat Serial Otomatis.
+              Sistem kesulitan membaca angka di label. Masukkan dimensinya secara manual di bawah ini.
             </div>
             <select id="t-jenis" class="swal2-select">
               <option value="Barcode 5">Ini Barcode 5</option>
@@ -1348,11 +1449,11 @@
               <option value="Barcode 2">Ini Barcode 2</option>
               <option value="Barcode 1">Ini Barcode 1</option>
             </select>
-            <input id="t-log" class="swal2-input" placeholder="LOG (Cth: 21270A)">
-            <input id="t-bundle" class="swal2-input" placeholder="BUNDLE (Cth: 001)">
-            <input id="t-p" type="number" class="swal2-input" placeholder="Panjang (Cth: 300)">
-            <input id="t-l" type="number" step="0.1" class="swal2-input" placeholder="Lebar (Cth: 13.5)">
-            <input id="t-pot" type="number" class="swal2-input" placeholder="Potongan (Cth: 24)">
+            <input id="t-log" class="swal2-input" placeholder="LOG (Cth: 21270A / 00214485)">
+            <input id="t-bundle" class="swal2-input" placeholder="BUNDLE (Cth: 01 / 11)">
+            <input id="t-p" type="number" class="swal2-input" placeholder="Panjang (Cth: 310)">
+            <input id="t-l" type="number" step="0.1" class="swal2-input" placeholder="Lebar (Cth: 13 / 010)">
+            <input id="t-pot" type="number" class="swal2-input" placeholder="PCS / Potongan (Cth: 22)">
           `,
           customClass: { popup: "swal-dark-custom" },
           showCancelButton: true,
@@ -1369,15 +1470,12 @@
 
             if (!logVal || !bundleVal || isNaN(p) || isNaN(l) || isNaN(pot)) {
               Swal.showValidationMessage(
-                "Semua kolom (Log, Bundle, & dimensi) wajib diisi dengan benar!",
+                "Semua kolom dimensi & LOG/Bundle wajib diisi!",
               );
               return false;
             }
-
-            const randomCode =
-              "MNL-" + Math.floor(100000 + Math.random() * 900000);
             return {
-              kode: randomCode,
+              kode: genCode,
               jenisBarcode: j,
               log: logVal,
               bundle: bundleVal,
@@ -1391,7 +1489,7 @@
           if (res.isConfirmed) {
             const data = res.value;
             scannedCodesSet.add(data.kode);
-            simpanData(data.kode, "MANUAL_TIMEOUT", data);
+            simpanData(data.kode, "MANUAL", data);
           }
           if (document.getElementById("view-scan").classList.contains("active"))
             setTimeout(toggleScan, 300);
@@ -1399,9 +1497,8 @@
       }
 
       // ============================================
-      // FUNGSI PARSER UNTUK SEMUA JENIS BARCODE
+      // FUNGSI PARSER BARCODE ASLI
       // ============================================
-
       function autoParseDynamic(code) {
         const prefix = code.substring(0, 8);
         if (masterDB[prefix]) {
@@ -1453,27 +1550,21 @@
               l_str = cleanRaw.slice(-12, -9),
               ext_str = cleanRaw.slice(-16, -12),
               prefix = cleanRaw.slice(2, -16);
-
-            let logVal = prefix.replace(/^0+/, "");
-            if (!logVal) logVal = "-";
-
+            let logVal = prefix.replace(/^0+/, "") || "-";
             const extNum = parseInt(ext_str, 10);
             let bundleVal = isNaN(extNum)
               ? ext_str
               : extNum.toString().padStart(3, "0");
-
             const p_indo = parseInt(l_str, 10),
               l_indo = parseInt(w_str, 10) / 10,
               potongan = parseInt(p_str, 10);
-            const persegi = (p_indo * l_indo * potongan) / 10000;
-
             if (!isNaN(p_indo) && !isNaN(l_indo) && !isNaN(potongan))
               return {
                 jenisBarcode: "Barcode 1",
                 panjang: p_indo,
                 lebar: l_indo,
                 potongan: potongan,
-                persegi: persegi.toFixed(2),
+                persegi: ((p_indo * l_indo * potongan) / 10000).toFixed(2),
                 log: logVal,
                 bundle: bundleVal,
               };
@@ -1482,130 +1573,17 @@
         return null;
       }
 
-      // Parser Barcode 4
-      function parseBarcode4(code) {
-        let cleanNum = code.replace(/[^0-9.]/g, "");
-
-        // Pola SANGAT ketat agar tidak tertukar dengan Barcode 5:
-        // (Log 8 + Bundle 2)? + Kode(10) + P(3) + L(3) + PCS(2) + M3(1-5 digit, opsional desimal)
-        // L pada Barcode 4 SELALU 3 digit (contoh: 010, 014).
-        let match = cleanNum.match(
-          /^(?:(\d{8})(\d{2}))?(\d{10})(\d{3})(\d{3})(\d{2})(\d{1,5}(?:\.\d+)?)$/,
-        );
-
-        if (match) {
-          // Pencegahan ekstra: Jika panjang digit mencurigakan seperti Barcode 5 (>=24) dan diawali 214
-          if (cleanNum.length >= 24 && cleanNum.startsWith("214")) {
-            return null;
-          }
-
-          let m3Val = match[7];
-          m3Val = m3Val.includes(".")
-            ? parseFloat(m3Val).toFixed(2)
-            : (parseFloat(m3Val) / 100).toFixed(2);
-
-          return {
-            jenisBarcode: "Barcode 4",
-            log: match[1] || "-",
-            bundle: match[2] || "-",
-            kodeKhusus: match[3], // Untuk ditampilkan sebagai Kode unik B4
-            panjang: parseInt(match[4], 10),
-            lebar: parseInt(match[5], 10),
-            potongan: parseInt(match[6], 10),
-            persegi: m3Val,
-          };
-        }
-        return null;
-      }
-
-      // Parser Barcode 5
-      function parseBarcode5(code) {
-        let cleanNum = code.replace(/[^0-9.]/g, "");
-
-        // KUNCI UTAMA: Ciri khas Barcode 5 adalah awalan EU pada teks raw
-        // ATAU panjang total ~24-27 digit yang selalu diawali angka 21 (misal 214449...)
-        let isB5 =
-          code.includes("EU") ||
-          (cleanNum.length >= 24 &&
-            cleanNum.length <= 27 &&
-            cleanNum.startsWith("21"));
-
-        if (isB5) {
-          // Log B5 selalu 13 digit di awal
-          let log = cleanNum.substring(0, 13);
-          let sisa = cleanNum.substring(13);
-
-          // Pola 1 (Sesuai Gambar): Bundle(2) + PCS(2) + P(3) + L(2) + M3(1-5 digit)
-          // L pada Barcode 5 SELALU 2 digit (contoh: 13, 17)
-          let match2 = sisa.match(
-            /^(\d{2})(\d{2})(\d{3})(\d{2})(\d{1,5}(?:\.\d+)?)$/,
-          );
-          if (match2) {
-            let m3Val = match2[5];
-            m3Val = m3Val.includes(".")
-              ? parseFloat(m3Val).toFixed(2)
-              : (parseFloat(m3Val) / 100).toFixed(2);
-            return {
-              jenisBarcode: "Barcode 5",
-              log: log,
-              bundle: match2[1],
-              potongan: parseInt(match2[2], 10), // Ini PCS
-              panjang: parseInt(match2[3], 10), // Ini Panjang
-              lebar: parseInt(match2[4], 10), // Ini Lebar
-              persegi: m3Val,
-            };
-          }
-
-          // Pola 2 (Alternatif posisi scanner): Bundle(2) + P(3) + L(2) + PCS(2) + M3
-          let match1 = sisa.match(
-            /^(\d{2})(\d{3})(\d{2})(\d{2})(\d{1,5}(?:\.\d+)?)$/,
-          );
-          if (match1) {
-            let m3Val = match1[5];
-            m3Val = m3Val.includes(".")
-              ? parseFloat(m3Val).toFixed(2)
-              : (parseFloat(m3Val) / 100).toFixed(2);
-            return {
-              jenisBarcode: "Barcode 5",
-              log: log,
-              bundle: match1[1],
-              panjang: parseInt(match1[2], 10),
-              lebar: parseInt(match1[3], 10),
-              potongan: parseInt(match1[4], 10),
-              persegi: m3Val,
-            };
-          }
-
-          // Jaring Pengaman (Fallback): Jika ada bagian terpotong/buram tapi ini FIX Barcode 5
-          // Mencegah data dilempar dan dibaca salah oleh parser Barcode 4.
-          return {
-            jenisBarcode: "Barcode 5",
-            log: log,
-            bundle: "-",
-            panjang: 0,
-            lebar: 0,
-            potongan: 0,
-            persegi: "0.00",
-            kodeKhusus: code,
-          };
-        }
-        return null;
-      }
-
-      // CORE PROCESSING
+      // FUNGSI UTAMA PEMROSESAN BARCODE
       function processBarcodeDetected(rawCode, format) {
-        // Double-check Reset Timer saat apapun terdeteksi kamera
         scanStartTime = Date.now();
         scanTimeoutTriggered = false;
 
-        // Penting: ganti koma (,) menjadi titik (.) DULU sebelum huruf dibuang, agar desimal terjaga!
         let code = rawCode
           .trim()
           .toUpperCase()
           .replace(/O/g, "0")
           .replace(/,/g, ".")
           .replace(/[^A-Z0-9-.\/]/g, "");
-
         if (code.length < 6) return;
 
         if (scannedCodesSet.has(code)) {
@@ -1618,55 +1596,18 @@
           return;
         }
 
-        // Cek Master DB (Sistem Lama 1)
-        if (masterDB[code]) {
-          scannedCodesSet.add(code);
-          simpanData(code, format, masterDB[code]);
-          return;
-        }
+        let parsed =
+          masterDB[code] || parseBarcode1(code) || autoParseDynamic(code);
 
-        // Cek Barcode 1 (Sistem Lama 2)
-        let b1Data = parseBarcode1(code);
-        if (b1Data) {
+        // Jika berhasil di-parse lewat format lama
+        if (parsed) {
           scannedCodesSet.add(code);
-          simpanData(code, format, b1Data);
-          return;
-        }
-
-        // Cek Barcode 2 & 3 (Sistem Lama 3)
-        let b23Data = autoParseDynamic(code);
-        if (b23Data) {
-          scannedCodesSet.add(code);
-          simpanData(code, format, b23Data);
-          return;
-        }
-
-        // Cek Barcode 5 DULU (Krn panjang >25 digit)
-        let b5Data = parseBarcode5(code);
-        if (b5Data) {
-          scannedCodesSet.add(code);
-          simpanData(code, format, b5Data);
-          return;
-        }
-
-        // Cek Barcode 4
-        let b4Data = parseBarcode4(code);
-        if (b4Data) {
-          scannedCodesSet.add(code);
-          simpanData(code, format, b4Data);
-          return;
-        }
-
-        // Kalau benar-benar TERTANGKAP kamera TAPI tidak satu pun format dikenali:
-        // Cukup tampilkan error merah di sudut tanpa menghentikan layar / memunculkan popup
-        const now = Date.now();
-        if (now - lastErrorTime > 2000) {
-          triggerErrorFeedback();
-          Toast.fire({
-            icon: "error",
-            title: "Format barcode tidak dikenali!",
-          });
-          lastErrorTime = now;
+          simpanData(code, format, parsed);
+        } else {
+          // JIKA BARCODE ADALAH BARCODE 4 ATAU 5 DIMANA DATANYA HANYA TEXT ID PENDEK, KITA GUNAKAN OCR!
+          const frameData = captureFrame(); // Ambil gambar super cepat dari stream
+          stopCamera(); // Stop Scanner untuk memfokuskan RAM pada Tesseract
+          runOCR(frameData, code);
         }
       }
 
@@ -1683,9 +1624,7 @@
           video.srcObject.getTracks().forEach((t) => t.stop());
           video.srcObject = null;
         }
-        if (zxingReader) {
-          zxingReader.reset();
-        }
+        if (zxingReader) zxingReader.reset();
         video.style.display = "none";
         document.getElementById("laser").style.display = "none";
         document.getElementById("targetBox").style.display = "none";
@@ -1700,39 +1639,18 @@
         const mode =
           camType === "environment" ? { ideal: "environment" } : "user";
         let stream = null;
-
-        if (requestHD) {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({
-              video: {
-                facingMode: mode,
-                width: { ideal: 1280 },
-                height: { ideal: 720 },
-                frameRate: { ideal: 60, min: 30 },
-              },
-            });
-            return stream;
-          } catch (e) {}
-        } else {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({
-              video: {
-                facingMode: mode,
-                width: { ideal: 640 },
-                height: { ideal: 480 },
-                frameRate: { ideal: 60, min: 30 },
-              },
-            });
-            return stream;
-          } catch (e) {}
-        }
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: mode },
+            video: {
+              facingMode: mode,
+              width: { ideal: requestHD ? 1920 : 640 },
+              height: { ideal: requestHD ? 1080 : 480 },
+            }, // Ditingkatkan ke resolusi FHD untuk OCR yang lebih jernih
           });
           return stream;
-        } catch (e) {}
-        return await navigator.mediaDevices.getUserMedia({ video: true });
+        } catch (e) {
+          return await navigator.mediaDevices.getUserMedia({ video: true });
+        }
       }
 
       async function toggleScan() {
@@ -1750,7 +1668,6 @@
           '<i class="fas fa-stop" style="margin-right: 8px;"></i> STOP';
         btn.classList.add("stop");
         isScanning = true;
-
         scanStartTime = Date.now();
         scanTimeoutTriggered = false;
 
@@ -1758,23 +1675,14 @@
           let stream = await getOptimizedStream(isHD, currentCam);
           video.srcObject = stream;
           streamTrack = stream.getVideoTracks()[0];
-
           try {
             const caps = streamTrack.getCapabilities();
             let advancedConstraints = {};
             let applyConstraints = false;
-
-            if (caps.focusMode && caps.focusMode.includes("macro")) {
-              advancedConstraints.focusMode = "macro";
-              applyConstraints = true;
-            } else if (
-              caps.focusMode &&
-              caps.focusMode.includes("continuous")
-            ) {
+            if (caps.focusMode && caps.focusMode.includes("continuous")) {
               advancedConstraints.focusMode = "continuous";
               applyConstraints = true;
             }
-
             if (caps.zoom) {
               advancedConstraints.zoom = Math.min(
                 caps.zoom.max,
@@ -1782,11 +1690,10 @@
               );
               applyConstraints = true;
             }
-            if (applyConstraints) {
+            if (applyConstraints)
               await streamTrack.applyConstraints({
                 advanced: [advancedConstraints],
               });
-            }
           } catch (e) {}
 
           await new Promise((resolve) => {
@@ -1795,17 +1702,14 @@
           await video.play();
 
           let lastScanTime = 0;
-
           if (nativeDetector) {
             const detectLoop = async (timestamp) => {
               if (!isScanning) return;
               if (timestamp - lastScanTime >= 60) {
                 lastScanTime = timestamp;
-
-                // Popup darurat jika 12 detik lensa benar2 BLANK tanpa deteksi barcode apapun
                 if (
                   !scanTimeoutTriggered &&
-                  Date.now() - scanStartTime > 12000
+                  Date.now() - scanStartTime > 15000
                 ) {
                   scanTimeoutTriggered = true;
                   showFullManualInputPrompt();
@@ -1814,7 +1718,6 @@
                 try {
                   const barcodes = await nativeDetector.detect(video);
                   if (barcodes.length > 0) {
-                    // Ada tangkapan kamera! Cegah popup muncul.
                     scanStartTime = Date.now();
                     processBarcodeDetected(
                       barcodes[0].rawValue,
@@ -1834,17 +1737,15 @@
               "videoElement",
               (result, err) => {
                 if (!isScanning) return;
-
                 if (
                   !scanTimeoutTriggered &&
-                  Date.now() - scanStartTime > 12000
+                  Date.now() - scanStartTime > 15000
                 ) {
                   scanTimeoutTriggered = true;
                   showFullManualInputPrompt();
                   return;
                 }
                 if (result) {
-                  // Ada tangkapan kamera! Cegah popup muncul.
                   scanStartTime = Date.now();
                   processBarcodeDetected(
                     result.getText(),
@@ -1869,10 +1770,10 @@
         isHD = !isHD;
         document.getElementById("resText").innerText = isHD ? "HD" : "SD";
         document.getElementById("btnRes").classList.toggle("active", !isHD);
-        let msg = isHD
-          ? "Mode HD Aktif (Ketajaman Tinggi)"
-          : "Mode SD Aktif (Performa Cepat)";
-        Toast.fire({ icon: "info", title: msg });
+        Toast.fire({
+          icon: "info",
+          title: isHD ? "Mode HD Aktif" : "Mode SD Aktif",
+        });
         if (isScanning) {
           stopCamera();
           setTimeout(toggleScan, 300);
@@ -1892,12 +1793,11 @@
             document
               .getElementById("btnTorch")
               .classList.toggle("active", isTorchOn);
-          } else {
+          } else
             Toast.fire({
               icon: "error",
               title: "Senter tidak didukung perangkat",
             });
-          }
         } catch (error) {
           Toast.fire({ icon: "error", title: "Akses ditolak" });
         }
@@ -1908,21 +1808,20 @@
         if (isScanning) {
           stopCamera();
           setTimeout(toggleScan, 300);
-        } else {
+        } else
           Toast.fire({
             icon: "info",
             title:
               currentCam === "environment" ? "Kamera Belakang" : "Kamera Depan",
           });
-        }
       }
 
       function triggerFeedback() {
         if (navigator.vibrate) navigator.vibrate([30]);
         if (audioCtx) {
           try {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const osc = audioCtx.createOscillator(),
+              gain = audioCtx.createGain();
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.type = "square";
@@ -1948,21 +1847,6 @@
 
       function triggerErrorFeedback() {
         if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-        if (audioCtx) {
-          try {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.01);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
-            osc.start(audioCtx.currentTime);
-            osc.stop(audioCtx.currentTime + 0.15);
-          } catch (e) {}
-        }
         const box = document.getElementById("targetBox");
         box.style.borderColor = "var(--danger)";
         box.style.filter = "drop-shadow(0 0 15px var(--danger))";
@@ -1986,17 +1870,13 @@
         )
           .toISOString()
           .split("T")[0];
-
-        const finalLog = parsedData.log || parsedData.golongan || "-";
-        const finalBundle = parsedData.bundle || "-";
-
         const newData = {
           id: Date.now(),
           scannedAt: Date.now(),
-          kode: parsedData.kodeKhusus || kode, // Trik agar tabel menampilkan kode 10 digit pd Barcode 4
+          kode: parsedData.kodeKhusus || kode,
           jenis: parsedData.jenisBarcode,
-          log: finalLog,
-          bundle: finalBundle,
+          log: parsedData.log || parsedData.golongan || "-",
+          bundle: parsedData.bundle || "-",
           panjang: parsedData.panjang,
           lebar: parsedData.lebar,
           potongan: parsedData.potongan,
@@ -2029,47 +1909,37 @@
         const tbody = document.getElementById(tableIdStr);
         tbody.innerHTML = "";
         let totalM2 = 0;
-
         if (dataArray.length === 0) {
           tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding: 40px; color: var(--text-muted); font-weight:700;">Data tidak tersedia</td></tr>`;
           return;
         }
 
         dataArray.forEach((i, idx) => {
-          const m2Val = parseFloat(i.persegi) || 0;
-          totalM2 += m2Val;
-
-          const logDisp = i.log || i.golongan || "-";
-          const bundleDisp = i.bundle || "-";
-
+          totalM2 += parseFloat(i.persegi) || 0;
           const tr = document.createElement("tr");
           let renderKode = `<span class="badge">${i.kode}</span>`;
-          if (tableIdStr.includes("Db")) {
-            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${logDisp}</b></td><td><b>${bundleDisp}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${formatTgl(i.tanggal)}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'db')"><i class="fas fa-trash"></i></button></td>`;
-          } else {
-            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${logDisp}</b></td><td><b>${bundleDisp}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'today')"><i class="fas fa-trash"></i></button></td>`;
-          }
+          if (tableIdStr.includes("Db"))
+            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${i.log || "-"}</b></td><td><b>${i.bundle || "-"}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${formatTgl(i.tanggal)}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'db')"><i class="fas fa-trash"></i></button></td>`;
+          else
+            tr.innerHTML = `<td>${idx + 1}</td><td>${renderKode}</td><td><b>${i.log || "-"}</b></td><td><b>${i.bundle || "-"}</b></td><td>${i.panjang}</td><td>${i.lebar}</td><td>${i.potongan}</td><td>${i.persegi}</td><td>${i.jam.substring(0, 5)}</td><td><button class="btn-del" onclick="hapus(${i.id}, 'today')"><i class="fas fa-trash"></i></button></td>`;
           tbody.appendChild(tr);
         });
 
         const totalTr = document.createElement("tr");
         totalTr.style.backgroundColor = "rgba(56, 189, 248, 0.1)";
-        if (tableIdStr.includes("Db")) {
+        if (tableIdStr.includes("Db"))
           totalTr.innerHTML = `<td colspan="7" style="text-align:right; font-weight:800; color:#38bdf8;">TOTAL (M² / M³):</td><td style="font-weight:800; color:#10b981;">${totalM2.toFixed(2)}</td><td colspan="3"></td>`;
-        } else {
+        else
           totalTr.innerHTML = `<td colspan="7" style="text-align:right; font-weight:800; color:#38bdf8;">TOTAL (M² / M³):</td><td style="font-weight:800; color:#10b981;">${totalM2.toFixed(2)}</td><td colspan="2"></td>`;
-        }
         tbody.appendChild(totalTr);
       }
 
       function renderToday() {
-        const nowDate = new Date();
         const hariIni = new Date(
-          nowDate.getTime() - nowDate.getTimezoneOffset() * 60000,
+          new Date().getTime() - new Date().getTimezoneOffset() * 60000,
         )
           .toISOString()
           .split("T")[0];
-
         createTableRows(
           allData
             .filter((i) => i.tanggal === hariIni && i.jenis === "Barcode 1")
@@ -2109,20 +1979,15 @@
         let filtered = allData.filter((i) => {
           if (start && i.tanggal < start) return false;
           if (end && i.tanggal > end) return false;
-
-          const logDisp = i.log || i.golongan || "";
-          const bundleDisp = i.bundle || "";
-
           if (
             search &&
             !i.kode.toLowerCase().includes(search) &&
-            !logDisp.toLowerCase().includes(search) &&
-            !bundleDisp.toLowerCase().includes(search)
+            !(i.log || "").toLowerCase().includes(search) &&
+            !(i.bundle || "").toLowerCase().includes(search)
           )
             return false;
           return true;
         });
-
         createTableRows(
           filtered
             .filter((i) => i.jenis === "Barcode 1")
@@ -2156,8 +2021,6 @@
       }
 
       function hapus(id, source) {
-        const itemTarget = allData.find((i) => i.id === id);
-        if (!itemTarget) return;
         Swal.fire({
           title: "Hapus Data?",
           text: "Data akan dihapus permanen.",
@@ -2167,12 +2030,12 @@
           confirmButtonColor: "var(--danger)",
           cancelButtonColor: "rgba(255, 255, 255, 0.15)",
           confirmButtonText: "Ya, Hapus",
-          cancelButtonText: "Batal",
         }).then((res) => {
           if (res.isConfirmed) {
+            const item = allData.find((i) => i.id === id);
             allData = allData.filter((i) => i.id !== id);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
-            scannedCodesSet.delete(itemTarget.kode);
+            if (item) scannedCodesSet.delete(item.kode);
             if (source === "today") {
               renderToday();
               renderDatabase();
@@ -2195,7 +2058,6 @@
           confirmButtonColor: "var(--danger)",
           cancelButtonColor: "rgba(255, 255, 255, 0.15)",
           confirmButtonText: "Ya, Format Total",
-          cancelButtonText: "Batal",
         }).then((res) => {
           if (res.isConfirmed) {
             localStorage.removeItem(STORAGE_KEY);
@@ -2222,14 +2084,13 @@
           const typeData = dataArray.filter((i) => i.jenis === type);
           if (typeData.length > 0) {
             typeData.sort((a, b) => a.scannedAt - b.scannedAt);
-
             let sumM2 = 0;
             const dt = typeData.map((i, idx) => {
               sumM2 += parseFloat(i.persegi) || 0;
               return {
                 No: idx + 1,
                 "Kode Barcode": i.kode,
-                LOG: i.log || i.golongan || "-",
+                LOG: i.log || "-",
                 BUNDLE: i.bundle || "-",
                 Panjang: i.panjang,
                 Lebar: i.lebar,
@@ -2239,7 +2100,6 @@
                 Jam: i.jam,
               };
             });
-
             dt.push({
               No: "",
               "Kode Barcode": "",
@@ -2252,7 +2112,6 @@
               Tanggal: "",
               Jam: "",
             });
-
             XLSX.utils.book_append_sheet(
               wb,
               XLSX.utils.json_to_sheet(dt),
@@ -2289,7 +2148,6 @@
         ];
         const tableRows = [];
         let totalM2 = 0;
-
         dataArray
           .sort((a, b) => (a.jenis || "").localeCompare(b.jenis || ""))
           .forEach((i, idx) => {
@@ -2298,7 +2156,7 @@
               idx + 1,
               i.jenis,
               i.kode,
-              i.log || i.golongan || "-",
+              i.log || "-",
               i.bundle || "-",
               i.panjang,
               i.lebar,
@@ -2307,7 +2165,6 @@
               formatTgl(i.tanggal),
             ]);
           });
-
         tableRows.push([
           "",
           "",
@@ -2320,7 +2177,6 @@
           totalM2.toFixed(2),
           "",
         ]);
-
         doc.autoTable({
           head: [tableColumn],
           body: tableRows,
@@ -2341,18 +2197,16 @@
           period === "Harian"
             ? allData.filter((i) => i.tanggal === hariIni)
             : allData;
-
         if (dataArray.length === 0)
           return Swal.fire({
             title: "Info",
-            text: "Database kosong/tidak ada data untuk diekspor.",
+            text: "Database kosong/tidak ada data.",
             icon: "info",
             customClass: { popup: "swal-dark-custom" },
           });
 
         const timestamp = new Date().getTime();
         let blob, filename;
-
         if (format === "excel") {
           blob = getExcelBlob(dataArray);
           filename = `Laporan_DSN_${period}_${timestamp}.xlsx`;
@@ -2378,13 +2232,11 @@
                 files: [file],
               });
               Toast.fire({ icon: "success", title: "Membuka Menu Share..." });
-            } catch (e) {
-              console.log("Share dibatalkan pengguna");
-            }
+            } catch (e) {}
           } else {
             Swal.fire({
-              title: "Gagal Share Direct",
-              text: "Browser Anda tidak mendukung share file ke WhatsApp. File otomatis diunduh, kirim manual dari galeri.",
+              title: "Gagal Share",
+              text: "Gunakan browser modern yang mendukung native share, atau kirim manual dari file.",
               icon: "warning",
               customClass: { popup: "swal-dark-custom" },
             });
@@ -2403,14 +2255,13 @@
           periodType === "harian" ? "Harian" : "Seluruh Master Database";
         const displayFormat =
           format === "excel" ? "Excel (.xlsx)" : "PDF (.pdf)";
-
         Swal.fire({
           title: `Laporan ${displayFormat}`,
           html: `<div style="font-size:0.9rem; color:#cbd5e1; margin-bottom:15px;">Pilih aksi untuk laporan ${period}:</div>`,
           showDenyButton: true,
           showCancelButton: true,
-          confirmButtonText: '<i class="fas fa-download"></i> Unduh ke HP',
-          denyButtonText: '<i class="fab fa-whatsapp"></i> Share File',
+          confirmButtonText: '<i class="fas fa-download"></i> Unduh',
+          denyButtonText: '<i class="fab fa-whatsapp"></i> Share',
           cancelButtonText: "Batal",
           confirmButtonColor: "#3b82f6",
           denyButtonColor: "#10b981",
@@ -2431,11 +2282,6 @@
             );
         });
       }
-
-      window.downloadExcelHarian = () => actionPrompt("excel", "harian");
-      window.downloadPDFHarian = () => actionPrompt("pdf", "harian");
-      window.downloadExcelSemua = () => actionPrompt("excel", "semua");
-      window.downloadPDFSemua = () => actionPrompt("pdf", "semua");
     </script>
   </body>
 </html>
